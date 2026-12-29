@@ -18,14 +18,28 @@ button[data-k]{height:2.75rem;font-weight:600;border-color:#e2e8f0;transition:tr
 button:active{transform:scale(.96)}
 input,select,textarea{font-size:16px;background:#f8fafc;border-color:#e2e8f0!important}
 :focus-visible{outline:2px solid #0f766e;outline-offset:1px}
+header{background:linear-gradient(135deg,#0f766e,#4f46e5)!important;backdrop-filter:none;border:0!important;border-radius:0 0 1.75rem 1.75rem;box-shadow:0 8px 24px rgba(79,70,229,.25)}
+header h1{color:#fff;font-size:1.3rem}
+#who{background:rgba(255,255,255,.18)}
+#who button{background:transparent!important;color:#fff!important}
+#who button:not(.bg-white){background:#fff!important;color:#0f172a!important}
+#tabs{position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));background:#fff;box-shadow:0 8px 30px rgba(15,23,42,.18);z-index:15}
+#tabs button:not(.bg-white){background:linear-gradient(135deg,#0f766e,#4f46e5)!important;color:#fff!important}
+main{padding-bottom:7rem!important}
+section{border:0!important}
+section h2{display:flex;align-items:center;gap:.5rem}
+section h2::before{content:"";width:.35rem;height:1.2rem;border-radius:9px;background:linear-gradient(#0f766e,#4f46e5);flex:none}
+button[data-k]{border-radius:999px}
+#bar{height:.55rem;border-radius:9px;background:#e2e8f0;overflow:hidden}
+#bar div{height:100%;background:linear-gradient(90deg,#0f766e,#4f46e5);transition:width .3s}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
   <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch</h1>
   <div class="flex gap-2" id="who"></div>
-  <nav class="flex gap-2" id="tabs"></nav>
-</header>
+  </header>
+<nav class="flex gap-2" id="tabs"></nav>
 <main id="main" class="max-w-xl mx-auto p-3 space-y-4"></main>
 <div id="login" class="fixed inset-0 z-20 bg-slate-50 flex items-center justify-center p-4">
   <div class="w-full max-w-sm bg-white border rounded-2xl p-5 space-y-3">
@@ -77,16 +91,23 @@ const btn = (on, attr, label, color='bg-teal-700') => `<button ${attr} class="fl
 
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
-  return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
+  const total = P.reduce((n,x) => n + x.q.length, 0), done = P.reduce((n,x) => n + x.q.filter((_,i) => s[x.id+i] !== undefined).length, 0);
+  return card(`<p class="text-sm font-semibold">${done === total ? 'Für diesen Tag alles beantwortet 🎉' : done + ' von ' + total + ' beantwortet'}</p><div id="bar"><div style="width:${done/total*100}%"></div></div>`) + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
     <label class="block text-sm">Dein Name <input id="name" value="${esc(data.names?.[me]||'')}" class="border rounded-lg p-1"></label>
     <p class="text-xs text-slate-500">1 = gar nicht, 5 = voll. „–“ = heute keine Gelegenheit.</p>`)
   + P.map(x => card(`<h2 class="font-bold">${x.t}</h2>` + x.q.map((q,i) => `<div><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(s[x.id+i] === n, `data-k="${x.id+i}" data-v="${n}"`, n || '–', me==='p1'?'bg-teal-700':'bg-indigo-600')).join('')}</div></div>`).join(''))).join('')
   + card(`<h2 class="font-bold">Zum Nachdenken (ohne Zeitdruck)</h2>` + P.filter(x => x.o).map(x => `<label class="block text-sm">${x.o}<textarea data-o="${x.id}" rows="2" class="w-full border rounded-xl p-2 mt-1">${esc(data.open?.[me]?.[x.id]||'')}</textarea></label>`).join(''));
 }
+// Zeiträume von 31 Tagen ab dem 30.12.2026
+function period() {
+  const day = 864e5, start = Date.UTC(2026,11,30);
+  const n = Math.max(0, Math.floor((Date.parse(date) - start) / (31*day)));
+  return [...Array(31)].map((_, i) => new Date(start + (n*31+i)*day).toISOString().slice(0,10));
+}
 function chart() {
-  const days = last28(), X = i => 24 + i*11.5, Y = v => 180 - (v-1)*40;
+  const days = period(), X = i => 28 + i*10.2, Y = v => 180 - (v-1)*40;
   let h = [1,2,3,4,5].map(v => `<line x1="24" x2="335" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="8" y="${Y(v)+4}" font-size="11">${v}</text>`).join('');
-  [0,7,14,21,27].forEach(i => h += `<text x="${X(i)}" y="200" font-size="10" text-anchor="middle">${days[i].slice(8)}.${days[i].slice(5,7)}.</text>`);
+  [0,7,14,21,30].forEach(i => h += `<text x="${X(i)}" y="200" font-size="10" text-anchor="middle">${days[i].slice(8)}.${days[i].slice(5,7)}.</text>`);
   [['p1','#0f766e'],['p2','#4f46e5']].forEach(([p,c]) => {
     let prev = null;
     days.forEach((d,i) => { const v = avg(d,p,pick);
@@ -94,7 +115,7 @@ function chart() {
       prev = v === null ? null : [X(i), Y(v)];
     });
   });
-  return card(`<h2 class="font-bold">Verlauf über 4 Wochen</h2>
+  return card(`<h2 class="font-bold">Verlauf ${period()[0].split('-').reverse().join('.')} bis ${period()[30].split('-').reverse().join('.')}</h2>
     <select id="pick" class="w-full border rounded-lg p-2"><option value="all">Alle Säulen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
     <svg viewBox="0 0 345 205" class="w-full">${h}</svg>
     <p class="text-sm"><span class="text-teal-700">● ${esc(name('p1'))}</span> &nbsp; <span class="text-indigo-600">● ${esc(name('p2'))}</span></p>`);
@@ -182,7 +203,7 @@ function render() {
   if (document.activeElement?.matches('textarea, input, select')) { dirty = true; return; }
   dirty = false;
   $('who').innerHTML = ['p1','p2'].map(p => btn(me===p, `data-me="${p}"`, esc(name(p)), p==='p1'?'bg-teal-700':'bg-indigo-600')).join('');
-  $('tabs').innerHTML = [['day','Heute'],['chart','Verlauf'],['stats','Auswertung']].map(([v,l]) => btn(view===v, `data-view="${v}"`, l, 'bg-slate-800')).join('');
+  $('tabs').innerHTML = [['day','✏️ Heute'],['chart','📈 Verlauf'],['stats','💡 Auswertung']].map(([v,l]) => btn(view===v, `data-view="${v}"`, l, 'bg-slate-800')).join('');
   $('main').innerHTML = view === 'day' ? dayView() : view === 'chart' ? chart() : statsView();
 }
 document.addEventListener('click', e => {
