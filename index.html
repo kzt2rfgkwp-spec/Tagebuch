@@ -2,12 +2,27 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unser Paar-Tagebuch</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:linear-gradient(180deg,#f0fdfa,#f8fafc 260px) fixed}
+header{background:rgba(255,255,255,.85)!important;backdrop-filter:blur(10px);padding-top:calc(.75rem + env(safe-area-inset-top))!important}
+#who,#tabs{max-width:36rem;margin-left:auto;margin-right:auto;background:#f1f5f9;border-radius:1rem;padding:.25rem}
+#who button,#tabs button{border:0;border-radius:.75rem;font-weight:600}
+#who button.bg-white,#tabs button.bg-white{background:transparent;color:#64748b}
+section{border-color:#eef2f7!important;border-radius:1.25rem!important;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+section h2{font-size:1.05rem;letter-spacing:-.01em}
+button[data-k]{height:2.75rem;font-weight:600;border-color:#e2e8f0;transition:transform .1s}
+button:active{transform:scale(.96)}
+input,select,textarea{font-size:16px;background:#f8fafc;border-color:#e2e8f0!important}
+:focus-visible{outline:2px solid #0f766e;outline-offset:1px}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch</h1>
   <div class="flex gap-2" id="who"></div>
   <nav class="flex gap-2" id="tabs"></nav>
 </header>
