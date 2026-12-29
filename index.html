@@ -31,13 +31,14 @@ section h2{display:flex;align-items:center;gap:.5rem}
 section h2::before{content:"";width:.35rem;height:1.2rem;border-radius:9px;background:linear-gradient(#0f766e,#4f46e5);flex:none}
 button[data-k]{border-radius:999px}
 #bar{height:.55rem;border-radius:9px;background:#e2e8f0;overflow:hidden}
-#bar div{height:100%;background:linear-gradient(90deg,#0f766e,#4f46e5);transition:width .3s}
+#bar div{height:100%;background:#fbbf24;transition:width .3s}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
   <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch</h1>
   <div class="flex gap-2" id="who"></div>
+  <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
 <nav class="flex gap-2" id="tabs"></nav>
 <main id="main" class="max-w-xl mx-auto p-3 space-y-4"></main>
@@ -59,16 +60,37 @@ const auth = getAuth(app);
 const ref = doc(initializeFirestore(app, { localCache: persistentLocalCache() }), 'paar', 'daten');
 
 const P = [
- { id:'A', t:'Zuwendung & Ton', q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir im Gespräch ungeteilte Aufmerksamkeit gegeben.','Ich blieb im Ton freundlich, ohne Sarkasmus oder Spott.','Ich war dir gegenüber geduldig.','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich spüren lassen, dass ich genervt bin. (Hier ist 1 am besten.)'],
-   o:'Woran hast du zuletzt gemerkt, dass ich dir wirklich zugewandt bin?' },
- { id:'B', t:'Verantwortung', q:['Ich habe eine Aufgabe vollständig übernommen (planen bis erledigen).','Ich habe Anstehendes selbst bemerkt, ohne Aufforderung.','Ich habe bei der Organisation (Termine, Vorräte, Kind) mitgedacht.','Ich habe nicht gegengerechnet.'],
-   o:'Welche unsichtbare Aufgabe könnte ich ganz übernehmen?' },
- { id:'C', t:'Unterstützung', q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.'],
-   o:'Was hilft dir, wenn es dir schlecht geht, und was gar nicht?' },
- { id:'D', t:'Wertschätzung & Reparatur', q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe einen eigenen Fehler zugegeben.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.'],
-   o:'Was macht eine Entschuldigung von mir für dich glaubwürdig?' },
- { id:'E', t:'Gesamtbild', q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.'] }
+ { id:'A', t:'Zuwendung & Ton', q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir im Gespräch ungeteilte Aufmerksamkeit gegeben.','Ich blieb im Ton freundlich, ohne Sarkasmus oder Spott.','Ich war dir gegenüber geduldig.','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich nicht spüren lassen, dass ich genervt bin.'] },
+ { id:'B', t:'Verantwortung', q:['Ich habe eine Haushalts- oder Familienaufgabe ganz übernommen (z. B. Einkauf: planen, besorgen, einräumen).','Ich habe Anstehendes selbst bemerkt, ohne Aufforderung.','Ich habe bei der Organisation (Termine, Vorräte, Kind) mitgedacht.','Ich habe nicht aufgerechnet, wer mehr macht („Ich habe doch schon …“).'] },
+ { id:'C', t:'Unterstützung', q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.'] },
+ { id:'D', t:'Wertschätzung & Reparatur', q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.'] },
+ { id:'E', t:'Gesamtbild', q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren heute ein Team.','Ich konnte bei dir so sein, wie ich bin.'] },
+ { id:'F', t:'Nähe & Freundschaft', q:['Wir hatten liebevolle körperliche Nähe.','Ich habe mich dafür interessiert, was dich innerlich beschäftigt.','Ich habe etwas Persönliches von mir erzählt.','Ich habe mit dir gelacht oder etwas Schönes geteilt.'] },
+ { id:'G', t:'Elternteam', q:['Ich habe dich als Elternteil unterstützt.','Ich habe dein Vorgehen mit unserem Kind nicht vor anderen kritisiert.','Ich habe mich mit dir beim Kind gut abgestimmt.'] },
+ { id:'H', t:'Meine Entwicklung', q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich bin freundlich mit mir umgegangen, auch bei Fehlern.','Ich habe etwas gelernt oder bin einen kleinen Schritt gewachsen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.'] }
 ];
+const key = (x,i) => x.id === 'A' && i === 5 ? 'A5n' : x.id+i;
+// gespeicherte Antworten der früheren Genervt-Frage werden umgedreht übernommen
+const val = (day,p,k) => { const o = data.days?.[day]?.[p] || {}; return o[k] ?? (k === 'A5n' && o.A5 > 0 ? 6-o.A5 : undefined); };
+
+// Reflexion: je Konto ein eigenes Dokument
+const UIDS = ['X3FGk4vGzlU84vABs9GNBEsTAdr2','FVQsOTwoxjcCdyN8JFhX2vcnLTh2'];
+const REVEAL = new Date('2027-01-30T00:00:00Z');
+const REF = [
+ ['Nähe & Kennenlernen (angelehnt an Gottman und die Aron-Studie zu Nähe)', ['Woran hast du zuletzt gemerkt, dass ich dir wirklich zugewandt bin?','Was beschäftigt dich zurzeit, wonach ich zu selten frage?','Wie sieht für dich ein rundum guter Tag aus?','Für welchen Moment mit mir bist du besonders dankbar?','Was wolltest du mir schon länger sagen?']],
+ ['Bindung (angelehnt an Sue Johnson)', ['Wann fühlst du dich mit mir sicher, und wann allein?','Was brauchst du von mir, wenn du dich zurückziehst oder laut wirst?']],
+ ['Stress & Alltag (angelehnt an Bodenmann und Rodsky)', ['Was hilft dir, wenn es dir schlecht geht, und was gar nicht?','Welcher Stress von außen landet bei uns?','Welche unsichtbare Aufgabe könnte ich ganz übernehmen?']],
+ ['Streit & Versöhnung (angelehnt an Gottman)', ['Welches Thema kehrt bei uns wieder, und welcher Wunsch steckt für dich dahinter?','Was macht eine Entschuldigung von mir für dich glaubwürdig?']],
+ ['Zukunft & Familie', ['Wofür soll unsere Familie in drei Jahren stehen?','Was aus deiner Kindheit willst du weitergeben, und was nicht?','Welchen eigenen Traum soll ich besser unterstützen?']]
+];
+let mine = null, theirs = null, myRef = null;
+function reflectView() {
+  if (!mine) return card('<p class="text-sm">Wird geladen …</p>');
+  const open = new Date() >= REVEAL;
+  return card(`<h2 class="font-bold">Zum Nachdenken</h2><p class="text-sm"><b>„Du“</b> ist dein Partner, <b>„ich/mir“</b> bist du selbst. Du schreibst an ihn oder sie. Kein Tagesdruck.</p><p class="text-sm">${open ? 'Die Studie ist beendet. Ihr seht jetzt beide Antworten.' : 'Dein Partner sieht deine Antworten in der App erst ab dem 30.01.2027.'}</p>`)
+  + REF.map(([title, qs], g) => card(`<h2 class="font-bold">${title}</h2>` + qs.map((q,i) => { const k = `r${g}_${i}`; return `<label class="block text-sm">${q}<textarea data-o="${k}" rows="3" class="w-full border rounded-xl p-2 mt-1">${esc(mine[k]||'')}</textarea></label>` + (open ? `<p class="text-sm bg-indigo-50 rounded-xl p-2 whitespace-pre-wrap"><b>Antwort deines Partners:</b> ${esc(theirs?.[k] || 'noch keine')}</p>` : ''); }).join(''))).join('');
+}
+
 const iso = d => new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let data = {}, me = localStorage.getItem('me') || 'p1', view = 'day', date = iso(new Date()), pick = 'all', dirty = false;
 const $ = id => document.getElementById(id);
@@ -80,8 +102,8 @@ const later = (key, obj) => { clearTimeout(timers[key]); timers[key] = setTimeou
 
 function avg(day, p, pillar) {
   const v = [];
-  P.filter(x => pillar === 'all' || x.id === pillar).forEach(x => x.q.forEach((_, i) => {
-    const n = data.days?.[day]?.[p]?.[x.id+i]; if (n > 0) v.push(x.id+i === 'A5' ? 6-n : n);
+  P.filter(x => pillar === 'all' ? x.id !== 'H' : x.id === pillar).forEach(x => x.q.forEach((_, i) => {
+    const n = val(day,p,key(x,i)); if (n > 0) v.push(n);
   }));
   return v.length ? v.reduce((a,b) => a+b) / v.length : null;
 }
@@ -91,12 +113,10 @@ const btn = (on, attr, label, color='bg-teal-700') => `<button ${attr} class="fl
 
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
-  const total = P.reduce((n,x) => n + x.q.length, 0), done = P.reduce((n,x) => n + x.q.filter((_,i) => s[x.id+i] !== undefined).length, 0);
-  return card(`<p class="text-sm font-semibold">${done === total ? 'Für diesen Tag alles beantwortet 🎉' : done + ' von ' + total + ' beantwortet'}</p><div id="bar"><div style="width:${done/total*100}%"></div></div>`) + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
+  return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
     <label class="block text-sm">Dein Name <input id="name" value="${esc(data.names?.[me]||'')}" class="border rounded-lg p-1"></label>
     <p class="text-xs text-slate-500">1 = gar nicht, 5 = voll. „–“ = heute keine Gelegenheit.</p>`)
-  + P.map(x => card(`<h2 class="font-bold">${x.t}</h2>` + x.q.map((q,i) => `<div><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(s[x.id+i] === n, `data-k="${x.id+i}" data-v="${n}"`, n || '–', me==='p1'?'bg-teal-700':'bg-indigo-600')).join('')}</div></div>`).join(''))).join('')
-  + card(`<h2 class="font-bold">Zum Nachdenken (ohne Zeitdruck)</h2>` + P.filter(x => x.o).map(x => `<label class="block text-sm">${x.o}<textarea data-o="${x.id}" rows="2" class="w-full border rounded-xl p-2 mt-1">${esc(data.open?.[me]?.[x.id]||'')}</textarea></label>`).join(''));
+  + P.map(x => card(`<h2 class="font-bold">${x.t}</h2>` + x.q.map((q,i) => `<div><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,key(x,i)) === n, `data-k="${key(x,i)}" data-v="${n}"`, n || '–', me==='p1'?'bg-teal-700':'bg-indigo-600')).join('')}</div></div>`).join(''))).join('');
 }
 // Zeiträume von 31 Tagen ab dem 30.12.2026
 function period() {
@@ -132,7 +152,12 @@ const B = {
  D:[['Gottman: Reparaturversuche','Ein kleines Signal kann eine Eskalation stoppen.','Vereinbart ein Wort („Pause“). Danach mindestens 20 Minuten beruhigen und eine Uhrzeit zum Weiterreden nennen.'],
     ['Marshall Rosenberg, „Gewaltfreie Kommunikation“','Beobachtung, Gefühl, Bedürfnis, Bitte.','„Als du aufs Handy geschaut hast, war ich enttäuscht. Mir ist Nähe wichtig. Legst du es beim Essen weg?“']],
  E:[['Gottman: Partner-Landkarte','Zufriedenheit wächst, wenn man die Innenwelt des anderen kennt.','Ein Abend pro Woche ohne Handy. Fragen: Was beschäftigt dich? Worauf freust du dich? Was fehlt dir?'],
-    ['Gottman: Wertschätzungskultur','Viele kleine gute Momente puffern Konflikte.','Jeden Abend eine konkrete Sache nennen: „Danke, dass du heute …“']]
+    ['Gottman: Wertschätzungskultur','Viele kleine gute Momente puffern Konflikte.','Jeden Abend eine konkrete Sache nennen: „Danke, dass du heute …“']],
+ F:[['Gottman: Freundschaft als Fundament','Kleine gemeinsame Rituale halten Nähe im Alltag.','Sechs Sekunden Kuss zum Abschied und eine Umarmung beim Heimkommen.'],
+    ['Aron: gemeinsam Neues erleben','Neue Erlebnisse beleben die Beziehung.','Diesen Monat etwas tun, das ihr beide noch nie gemacht habt.']],
+ G:[['Mark Feinberg: Co-Parenting','Eltern stützen sich gegenseitig und klären Unterschiede unter vier Augen.','Einmal pro Woche 15 Minuten: Was lief mit dem Kind gut? Wo brauchen wir eine gemeinsame Linie?']],
+ H:[['Kristin Neff: Selbstmitgefühl','Mit sich sprechen wie mit einem guten Freund.','Nach einem Fehler: „Das war schwer. Was brauche ich jetzt?“'],
+    ['Deci und Ryan: Selbstbestimmung','Autonomie, Können und Verbundenheit tragen das Wohlbefinden.','Jeden Sonntag eine Sache nur für dich fest einplanen.']]
 };
 function fazit(x, a, b) {
   const far = Math.abs(a-b) >= 1, low = a < 3 && b < 3, one = !low && (a < 3 || b < 3);
@@ -159,9 +184,10 @@ function overview() {
   }).join('')}</div>`);
 }
 function radar() {
-  const ax = P.filter(x => x.id !== 'E'), pt = (i,v) => { const w = -Math.PI/2 + i*Math.PI/2, r = v*19; return [170 + r*Math.cos(w), 125 + r*Math.sin(w)]; };
+  const ax = P.filter(x => x.id !== 'E'), N = ax.length, lab = ['Zuwendung','Verantwortung','Unterstützung','Reparatur','Nähe','Eltern','Ich'];
+  const ang = i => -Math.PI/2 + i*2*Math.PI/N, pt = (i,v) => [170 + v*18*Math.cos(ang(i)), 125 + v*18*Math.sin(ang(i))];
   let h = [1,2,3,4,5].map(v => `<polygon points="${ax.map((_,i) => pt(i,v)).join(' ')}" fill="none" stroke="#e2e8f0"/>`).join('');
-  ax.forEach((x,i) => { const [a,b] = [[170,16],[335,120],[170,240],[5,120]][i]; h += `<text x="${a}" y="${b}" font-size="11" text-anchor="${['middle','end','middle','start'][i]}">${['Zuwendung','Verantwortung','Unterstützung','Reparatur'][i]}</text>`; });
+  ax.forEach((_,i) => { const [x,y] = pt(i,5.8), c = Math.cos(ang(i)); h += `<text x="${x}" y="${y+4}" font-size="11" text-anchor="${c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}">${lab[i]}</text>`; });
   ['p1','p2'].forEach(p => { const v = ax.map(x => mean(last28().map(d => avg(d,p,x.id))));
     if (v.some(n => n !== null)) h += `<polygon points="${v.map((n,i) => pt(i,n||0))}" fill="${COL[p]}" fill-opacity=".18" stroke="${COL[p]}" stroke-width="2"/>`; });
   return card(`<h2 class="font-bold">Radar (4 Wochen)</h2><svg viewBox="0 0 340 250" class="w-full">${h}</svg>${legend()}`);
@@ -175,7 +201,7 @@ function heat() {
 }
 function questions() {
   const list = P.flatMap(x => x.q.map((q,i) => {
-    const k = x.id+i, [a,b] = ['p1','p2'].map(p => mean(last28().map(d => { const n = data.days?.[d]?.[p]?.[k]; return n > 0 ? (k === 'A5' ? 6-n : n) : null; })));
+    const k = key(x,i), [a,b] = ['p1','p2'].map(p => mean(last28().map(d => { const n = val(d,p,k); return n > 0 ? n : null; })));
     return { q, a, b };
   })).filter(r => r.a !== null && r.b !== null).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b) || (x.a+x.b) - (y.a+y.b));
   if (!list.length) return '';
@@ -203,8 +229,10 @@ function render() {
   if (document.activeElement?.matches('textarea, input, select')) { dirty = true; return; }
   dirty = false;
   $('who').innerHTML = ['p1','p2'].map(p => btn(me===p, `data-me="${p}"`, esc(name(p)), p==='p1'?'bg-teal-700':'bg-indigo-600')).join('');
-  $('tabs').innerHTML = [['day','✏️ Heute'],['chart','📈 Verlauf'],['stats','💡 Auswertung']].map(([v,l]) => btn(view===v, `data-view="${v}"`, l, 'bg-slate-800')).join('');
-  $('main').innerHTML = view === 'day' ? dayView() : view === 'chart' ? chart() : statsView();
+  $('tabs').innerHTML = [['day','✏️ Heute'],['ref','💬 Nachdenken'],['chart','📈 Verlauf'],['stats','💡 Analyse']].map(([v,l]) => btn(view===v, `data-view="${v}"`, l, 'bg-slate-800')).join('');
+  const total = P.reduce((n,x) => n + x.q.length, 0), done = P.reduce((n,x) => n + x.q.filter((_,i) => val(date,me,key(x,i)) !== undefined).length, 0);
+  $('prog').innerHTML = view === 'day' ? `<p class="mb-1">${date.split('-').reverse().join('.')}: ${done} von ${total} beantwortet</p><div id="bar"><div style="width:${done/total*100}%"></div></div>` : '';
+  $('main').innerHTML = view === 'day' ? dayView() : view === 'chart' ? chart() : view === 'ref' ? reflectView() : statsView();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -217,7 +245,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.o) later(me+t.dataset.o, { open:{ [me]:{ [t.dataset.o]: t.value } } });
+  if (t.dataset.o && myRef) { mine[t.dataset.o] = t.value; clearTimeout(timers[t.dataset.o]); timers[t.dataset.o] = setTimeout(() => setDoc(myRef, { [t.dataset.o]: t.value }, { merge:true }).catch(e => alert('Nicht gespeichert: ' + e.code)), 700); }
   if (t.id === 'name') later('name'+me, { names:{ [me]: t.value } });
 });
 document.addEventListener('change', e => {
@@ -230,6 +258,10 @@ $('go').onclick = () => signInWithEmailAndPassword(auth, $('mail').value.trim(),
 let started = false;
 onAuthStateChanged(auth, user => {
   if (!user || started) return; started = true;
+  const db = ref.firestore;
+  myRef = doc(db, 'reflexion', user.uid);
+  onSnapshot(myRef, snap => { mine = snap.data() || {}; render(); }, e => alert('Bitte die neuen Firebase-Regeln veröffentlichen (' + e.code + ')'));
+  if (new Date() >= REVEAL) onSnapshot(doc(db, 'reflexion', UIDS.find(u => u !== user.uid)), snap => { theirs = snap.data() || {}; render(); });
   onSnapshot(ref, snap => { data = snap.data() || {}; $('login').classList.add('hidden'); render(); },
     e => $('msg').textContent = 'Kein Zugriff: ' + e.code);
 });
