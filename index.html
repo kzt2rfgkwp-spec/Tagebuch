@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaktive Paar-Selbstudie: Ehe, Beitrag &amp; Unterstützung</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-break { page-break-before: always; }
+      .card-print { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-600 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header & Navigation -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-semibold text-sm shadow-sm">
+            PS
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Paar-Selbstudie</h1>
+            <p class="text-xs text-slate-500">24 Skalenfragen (1–5) · Live-Statistik · 4-Wochen-Tracker</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Partner Switcher -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Partner umschalten">
+            <button id="btn-p1" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-teal-700 text-white shadow-sm">
+              Partner 1
+            </button>
+            <button id="btn-p2" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
+              Partner 2
+            </button>
+          </div>
+
+          <!-- View Tabs -->
+          <nav class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" aria-label="Ansicht">
+            <button id="tab-survey" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-slate-900 shadow-sm">
+              Fragebogen
+            </button>
+            <button id="tab-stats" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
+              Statistik &amp; Auswertung
+            </button>
+            <button id="tab-tracker" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
+              4-Wochen-Tracker
+            </button>
+          </nav>
+
+          <button id="btn-print" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+            Drucken / PDF
+          </button>
+          <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+            Zurücksetzen
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-lg"></div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- Partner Profile & Progress Banner -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 card-print">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+            <div>
+              <label for="partner-name" class="block text-xs font-medium text-slate-500 mb-1">Aktiver Name (getrennt speicherbar)</label>
+              <input id="partner-name" type="text" placeholder="z. B. Max / Anna" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+            <div>
+              <label for="partner-other-name" class="block text-xs font-medium text-slate-500 mb-1">Name des Partners / der Partnerin</label>
+              <input id="partner-other-name" type="text" placeholder="Name für Auswertung" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+            <div>
+              <label for="audit-date" class="block text-xs font-medium text-slate-500 mb-1">Datum des Check-ins</label>
+              <input id="audit-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            </div>
+          </div>
+          <div class="lg:w-72 bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+              <span id="progress-label">Fortschritt Partner 1</span>
+              <span id="progress-text">0 / 24 beantwortet</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-teal-700 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="save-status" class="text-[11px] text-slate-400 mt-1.5">Wird zwischen euren Handys synchronisiert</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: SURVEY -->
+      <section id="view-survey" class="space-y-6">
+        <div class="bg-teal-50/80 border border-teal-200 rounded-2xl p-4 text-sm text-teal-950">
+          <p class="font-semibold mb-1">Hinweise zum getrennten Ausfüllen</p>
+          <p class="text-teal-900/90">
+            Skala: <strong>1</strong> = trifft gar nicht zu · <strong>2</strong> = trifft eher nicht zu · <strong>3</strong> = teils/teils · <strong>4</strong> = trifft eher zu · <strong>5</strong> = trifft voll zu.
+            Wechselt oben zwischen <strong>Partner 1</strong> und <strong>Partner 2</strong>, damit ihr eure Antworten unabhängig voneinander eintragen könnt.
+          </p>
+        </div>
+
+        <div id="pillars-container" class="space-y-6"></div>
+
+        <!-- 14-Tage-Vereinbarung -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 card-print space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">14-Tage-Vereinbarung &amp; Experimente</h2>
+              <p class="text-sm text-slate-500">Konkrete Mini-Schritte statt allgemeiner Vorsätze</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="exp-p1" class="block text-xs font-semibold text-slate-700 mb-1">Experiment Partner 1</label>
+              <textarea id="exp-p1" rows="2" placeholder="z. B. Bei Müdigkeit kurz sagen: ‚Ich bin platt, nicht genervt von dir.‘" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+            </div>
+            <div>
+              <label for="exp-p2" class="block text-xs font-semibold text-slate-700 mb-1">Experiment Partner 2</label>
+              <textarea id="exp-p2" rows="2" placeholder="z. B. In hitzigen Momenten 5 Min. Pause ankündigen und danach Teilfehler benennen." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: STATS & EVALUATION -->
+      <section id="view-stats" class="hidden space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Partner 1 Gesamt</p>
+            <p id="kpi-p1-score" class="text-3xl font-bold text-teal-700 mt-1">0 / 120</p>
+            <p id="kpi-p1-avg" class="text-xs text-slate-500 mt-1">Schnitt: 0,00 / 5,00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Partner 2 Gesamt</p>
+            <p id="kpi-p2-score" class="text-3xl font-bold text-indigo-600 mt-1">0 / 120</p>
+            <p id="kpi-p2-avg" class="text-xs text-slate-500 mt-1">Schnitt: 0,00 / 5,00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Paar-Differenz (Ø)</p>
+            <p id="kpi-diff" class="text-3xl font-bold text-slate-900 mt-1">0,00</p>
+            <p id="kpi-diff-hint" class="text-xs text-slate-500 mt-1">Schwelle: ≥ 1,00 = große Lücke</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Empfehlung</p>
+            <p id="kpi-rec" class="text-lg font-bold text-slate-900 mt-1 leading-snug">Noch unvollständig</p>
+            <p id="kpi-rec-sub" class="text-xs text-slate-500 mt-1">Beide Bögen ausfüllen</p>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Radar Chart -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Radar-Vergleich (4 Säulen)</h2>
+                <p class="text-xs text-slate-500">Durchschnittswerte von 1 bis 5</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-700"></span>Partner 1</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600"></span>Partner 2</span>
+              </div>
+            </div>
+            <div class="flex justify-center">
+              <svg id="radar-chart" viewBox="0 0 360 300" class="w-full max-w-md h-auto"></svg>
+            </div>
+          </div>
+
+          <!-- Pillar Bars & Gaps -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Säulen-Durchschnitte &amp; Lücken-Analyse</h2>
+              <p class="text-xs text-slate-500">Direkter Vergleich je Säule und Differenz</p>
+            </div>
+            <div id="pillar-bars" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- Red Flags & External Help Recommendation -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <h2 class="text-base font-bold text-slate-900 mb-2">Red-Flag-Warnungen</h2>
+            <p class="text-xs text-slate-500 mb-3">Automatische Prüfung kritischer Einzel- &amp; Paarmuster</p>
+            <ul id="red-flags-list" class="space-y-2.5 text-sm"></ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+            <h2 class="text-base font-bold text-slate-900 mb-2">Einordnung &amp; Hilfe-Empfehlung</h2>
+            <div id="help-box" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 space-y-2"></div>
+            <div class="mt-4 text-xs text-slate-500 space-y-1">
+              <p><strong>96–120 Pkt. (Ø 4,0–5,0):</strong> Stabiles Fundament · Routinen schützen.</p>
+              <p><strong>72–95 Pkt. (Ø 3,0–3,9):</strong> Normale Alltagsreibung · 14-Tage-Experimente &amp; Check-ins.</p>
+              <p><strong>54–71 Pkt. (Ø 2,25–2,95):</strong> Belastete Phase · Workshop oder 3–5 Beratungssitzungen erwägen.</p>
+              <p><strong>24–53 Pkt. (Ø 1,0–2,2):</strong> Hohe Distanz · Externe Paarberatung / Therapie dringend empfohlen.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item-by-Item Gap Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 card-print">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Einzelfragen-Vergleich (Top-Abweichungen &amp; Fokus-Items)</h2>
+          <p class="text-xs text-slate-500 mb-4">Besonders relevant: A6 (Genervt-Wirkung), A7 (Liebevoll heute), D6 &amp; D7 (Fehler &amp; Pause in der Emotion)</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-left text-xs uppercase text-slate-500">
+                  <th class="py-2 pr-3">Nr.</th>
+                  <th class="py-2 pr-3">Aussage</th>
+                  <th class="py-2 px-2 text-center">P1</th>
+                  <th class="py-2 px-2 text-center">P2</th>
+                  <th class="py-2 pl-2 text-right">Diff.</th>
+                </tr>
+              </thead>
+              <tbody id="items-comparison-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: 4-WEEK TRACKER -->
+      <section id="view-tracker" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 card-print space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">2–4-Wochen-Check-in-Tracker</h2>
+              <p class="text-sm text-slate-500">Kurzer Wochen-Check für das aktive Paar (Gesamtschnitt &amp; Stimmungsbild)</p>
+            </div>
+            <div id="tracker-summary" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+              0 / 4 Wochen erfasst
+            </div>
+          </div>
+          <div id="tracker-weeks" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Reset Modal (no confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <h3 class="text-lg font-bold text-slate-900">Alle Daten zurücksetzen?</h3>
+        <p class="text-sm text-slate-600">
+          Dadurch werden die Antworten von Partner 1 und Partner 2, die offenen Reflexionen sowie der 4-Wochen-Tracker auf beiden Handys gelöscht.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button id="cancel-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50">
+            Abbrechen
+          </button>
+          <button id="confirm-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700">
+            Endgültig löschen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'paar_selbstudie_v1';
+
+      const PILLARS = [
+        {
+          id: 'A',
+          title: 'Säule A: Präsenz, Ton & Annahme',
+          subtitle: 'Besserer Partner sein · inkl. Genervt-Wirkung (A6) & Tages-Check (A7)',
+          items: [
+            { id: 'A1', text: 'Ich reagiere im Alltag auf kleine Signale meiner Partnerin (Blick, Seufzer, Witz, Frage), statt sie zu überhören.' },
+            { id: 'A2', text: 'Ich schalte bei Gesprächen aktiv auf Präsenz um (Handy weg, Blickkontakt), statt „nebenbei“ zuzuhören.' },
+            { id: 'A3', text: 'Ich höre Kritik zunächst als Bedürfnis oder Belastung, statt sie als Angriff auf meine Person abzuwehren.' },
+            { id: 'A4', text: 'Ich bleibe bei Anspannung im Ton ruhig und vermeide Sarkasmus, Herablassung oder spöttische Kommentare.' },
+            { id: 'A5', text: 'Ich erkenne an, dass unsere subjektive Wahrnehmung derselben Situation unterschiedlich sein kann.' },
+            { id: 'A6', text: 'Ich vermittle meiner Partnerin im Alltag selten das Gefühl, genervt oder ungeduldig mit ihr zu sein.', highlight: true },
+            { id: 'A7', text: 'Tages-Check: Heute war ich spürbar liebevoll, zugewandt und geduldig mit meiner Partnerin.', highlight: true }
+          ],
+          openQuestions: [
+            { id: 'A_O1', label: 'Wann habe ich in den letzten 30 Tagen Recht behalten wollen, obwohl Nähe wichtiger gewesen wäre?' },
+            { id: 'A_O2', label: 'Welche kleine Gewohnheit von mir kostet dich vermutlich Energie, ohne dass du es ständig ansprichst?' },
+            { id: 'A_O3', label: 'Woran merkst du im Alltag am ehesten, dass ich dir wirklich zugewandt bin?' },
+            { id: 'A_O4', label: 'Wenn ich genervt wirke – was steckt dahinter (Stress, Müdigkeit, Thema) und wie kann ich das kurz sagen?' }
+          ]
+        },
+        {
+          id: 'B',
+          title: 'Säule B: Sichtbare & unsichtbare Verantwortung',
+          subtitle: 'Mehr zur Ehe beitragen · Mental Load & End-to-End-Verantwortung',
+          items: [
+            { id: 'B1', text: 'Ich übernehme Aufgaben komplett von Anfang bis Ende (Planen, Besorgen, Ausführen, Nachhalten) ohne Erinnerung.' },
+            { id: 'B2', text: 'Ich erkenne anstehenden Bedarf im Haushalt/Familienleben frühzeitig, statt auf „Aufträge“ zu warten.' },
+            { id: 'B3', text: 'Ich plane Zeit für uns als Paar bewusst ein – nicht nur als Restposten nach Job und Pflichten.' },
+            { id: 'B4', text: 'Ich trage meinen Teil an vorausschauender Organisation (Termine, Geschenke, Arztbesuche, Vorrat, Urlaub).' },
+            { id: 'B5', text: 'Ich vermeide „Gegenrechnen“ („Ich habe doch schon…“) und orientiere mich an gemeinsamer Entlastung.' }
+          ],
+          openQuestions: [
+            { id: 'B_O1', label: 'Welche drei unsichtbaren Aufgaben (Mental Load) könnte ich komplett übernehmen?' },
+            { id: 'B_O2', label: 'Welche Aufgabe übergebe ich dir manchmal nur „halb“ (so dass du trotzdem nachsteuern musst)?' },
+            { id: 'B_O3', label: 'Was wäre ein realistischer Standard-Beitrag von mir, der unsere Ehe spürbar entlastet?' }
+          ]
+        },
+        {
+          id: 'C',
+          title: 'Säule C: Passgenaue Unterstützung & Resilienz',
+          subtitle: 'Gegenseitig besser unterstützen · Validierung, Rückenfreiheit & Grenzen',
+          items: [
+            { id: 'C1', text: 'Bei Stress frage ich zuerst, was gebraucht wird (Zuhören, Trost, Entlastung oder Lösung), bevor ich loslege.' },
+            { id: 'C2', text: 'Ich halte meiner Partnerin den Rücken frei für eigene Ziele, Freundschaften, Weiterbildung oder Erholung.' },
+            { id: 'C3', text: 'Bei Überlastung kommuniziere ich meine Grenzen klar und frühzeitig, statt erst gereizt zu explodieren.' },
+            { id: 'C4', text: 'Ich unterstütze ihre Träume und Pläne auch dann, wenn sie gerade nicht „praktisch“ für unseren Alltag sind.' },
+            { id: 'C5', text: 'Bei Geld- oder Zeitknappheit suchen wir gemeinsam nach Lösungen statt nach Schuldigen.' }
+          ],
+          openQuestions: [
+            { id: 'C_O1', label: 'Wie sieht gute Unterstützung von mir aus, wenn es dir richtig schlecht geht – und was hilft gar nicht?' },
+            { id: 'C_O2', label: 'Welches kurze Signal/Codewort nutzen wir für „Ich brauche gerade ein Ohr“ vs. „Ich brauche einen Plan“?' },
+            { id: 'C_O3', label: 'Wo bremst uns unser aktueller Rhythmus (Zeit, Energie, Geld) bei einem gemeinsamen Ziel?' }
+          ]
+        },
+        {
+          id: 'D',
+          title: 'Säule D: Wertschätzung, Reparatur & gemeinsamer Sinn',
+          subtitle: 'inkl. Fehler in der Emotion eingestehen (D6) & Pause in der Emotion (D7)',
+          items: [
+            { id: 'D1', text: 'Ich spreche konkrete Wertschätzung aus (Verhalten, Haltung, Mühe) – nicht nur pauschales „Danke“.' },
+            { id: 'D2', text: 'Nach einem gereizten Moment starte ich zeitnah einen ehrlichen Reparaturversuch (ohne „Aber“).' },
+            { id: 'D3', text: 'Ich nehme Reparaturversuche meiner Partnerin an, auch wenn ich noch nicht komplett abgekühlt bin.' },
+            { id: 'D4', text: 'Wir pflegen kleine Rituale, die uns als Team verbinden (Alltags-Check-in, Humor, gemeinsame Rückblicke).' },
+            { id: 'D5', text: 'Ich habe ein klares Bild davon, wofür unsere Ehe in den nächsten 1–3 Jahren stehen soll.' },
+            { id: 'D6', text: 'Ich kann eigene Fehler und blinde Flecken eingestehen – auch dann, wenn gerade starke Emotionen im Raum sind.', highlight: true },
+            { id: 'D7', text: 'Wenn ich emotional hochgefahren bin, kann ich eine kurze Pause einlegen, bevor ich mich festlege oder verteidige.', highlight: true }
+          ],
+          openQuestions: [
+            { id: 'D_O1', label: 'Woran merkst du am deutlichsten, dass ich auf deiner Seite stehe?' },
+            { id: 'D_O2', label: 'Was macht eine Entschuldigung/Reparatur bei mir glaubwürdig – und was lässt sie leer klingen?' },
+            { id: 'D_O3', label: 'Was macht es für uns beide leichter, im hitzigen Moment einen Teilfehler zuzugeben?' }
+          ]
+        }
+      ];
+
+      function createEmptyPartner() {
+        return { name: '', scores: {}, open: {} };
+      }
+
+      function defaultState() {
+        return {
+          activePartner: 'p1',
+          activeView: 'survey',
+          otherName: '',
+          date: new Date().toISOString().slice(0, 10),
+          p1: createEmptyPartner(),
+          p2: createEmptyPartner(),
+          experiments: { p1: '', p2: '' },
+          tracker: [
+            { week: 1, focus: '', mood: '3', note: '' },
+            { week: 2, focus: '', mood: '3', note: '' },
+            { week: 3, focus: '', mood: '3', note: '' },
+            { week: 4, focus: '', mood: '3', note: '' }
+          ]
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed, {
+            p1: Object.assign(createEmptyPartner(), parsed.p1 || {}),
+            p2: Object.assign(createEmptyPartner(), parsed.p2 || {}),
+            experiments: Object.assign({ p1: '', p2: '' }, parsed.experiments || {}),
+            tracker: Array.isArray(parsed.tracker) && parsed.tracker.length === 4 ? parsed.tracker : defaultState().tracker
+          });
+        } catch (err) {
+          console.error('Fehler beim Laden:', err);
+          return defaultState();
+        }
+      }
+
+      function saveState(message) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (window.paarSync) window.paarSync.push(state);
+          const statusEl = document.getElementById('save-status');
+          if (statusEl) {
+            const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            statusEl.textContent = `Gespeichert um ${now} Uhr`;
+          }
+          if (message) showToast(message);
+        } catch (err) {
+          showToast('Speichern im Browser nicht möglich.');
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function getPartnerScores(pKey) {
+        return state[pKey].scores || {};
+      }
+
+      function computePartnerStats(pKey) {
+        const scores = getPartnerScores(pKey);
+        let total = 0;
+        let count = 0;
+        const pillarAvgs = {};
+        const pillarSums = {};
+
+        for (const pillar of PILLARS) {
+          let sum = 0;
+          let c = 0;
+          for (const item of pillar.items) {
+            const v = Number(scores[item.id]);
+            if (v >= 1 && v <= 5) {
+              sum += v;
+              c += 1;
+              total += v;
+              count += 1;
+            }
+          }
+          pillarSums[pillar.id] = sum;
+          pillarAvgs[pillar.id] = c > 0 ? sum / c : 0;
+        }
+
+        return {
+          total,
+          count,
+          avg: count > 0 ? total / count : 0,
+          pillarAvgs,
+          pillarSums
+        };
+      }
+
+      function formatDe(num, digits = 2) {
+        return Number(num).toLocaleString('de-DE', {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function renderSurvey() {
+        const container = document.getElementById('pillars-container');
+        const pKey = state.activePartner;
+        const pData = state[pKey];
+        container.innerHTML = '';
+
+        PILLARS.forEach((pillar, idx) => {
+          const card = document.createElement('article');
+          card.className = `bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 card-print ${idx > 0 ? 'print-break' : ''}`;
+
+          const header = document.createElement('div');
+          header.className = 'border-b border-slate-100 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2';
+          header.innerHTML = `
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">${pillar.title}</h2>
+              <p class="text-sm text-slate-500">${pillar.subtitle}</p>
+            </div>
+            <span class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+              ${pillar.items.length} Skalenfragen
+            </span>
+          `;
+          card.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'divide-y divide-slate-100';
+
+          pillar.items.forEach((item) => {
+            const currentVal = Number(pData.scores[item.id] || 0);
+            const row = document.createElement('div');
+            row.className = `py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 ${item.highlight ? 'bg-amber-50/60 -mx-3 px-3 rounded-xl' : ''}`;
+
+            const textWrap = document.createElement('div');
+            textWrap.className = 'flex items-start gap-3 flex-1';
+            textWrap.innerHTML = `
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-bold shrink-0 ${item.highlight ? 'bg-amber-200 text-amber-950' : 'bg-slate-100 text-slate-700'}">${item.id}</span>
+              <p class="text-sm text-slate-800 leading-snug">${item.text}</p>
+            `;
+
+            const scaleWrap = document.createElement('div');
+            scaleWrap.className = 'flex items-center gap-1.5 shrink-0';
+            [1, 2, 3, 4, 5].forEach((val) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const active = currentVal === val;
+              btn.className = `w-10 h-10 rounded-xl text-sm font-semibold border transition ${
+                active
+                  ? (pKey === 'p1' ? 'bg-teal-700 text-white border-teal-700 shadow-sm' : 'bg-indigo-600 text-white border-indigo-600 shadow-sm')
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+              }`;
+              btn.textContent = String(val);
+              btn.setAttribute('aria-label', `${item.id} Bewertung ${val}`);
+              btn.addEventListener('click', () => {
+                state[pKey].scores[item.id] = val;
+                saveState();
+                renderSurvey();
+                updateProgress();
+              });
+              scaleWrap.appendChild(btn);
+            });
+
+            row.appendChild(textWrap);
+            row.appendChild(scaleWrap);
+            list.appendChild(row);
+          });
+
+          card.appendChild(list);
+
+          // Open questions
+          const openWrap = document.createElement('div');
+          openWrap.className = 'mt-5 pt-4 border-t border-slate-100 space-y-3';
+          openWrap.innerHTML = '<h3 class="text-sm font-semibold text-slate-800">Offene Reflexionsfragen</h3>';
+
+          pillar.openQuestions.forEach((oq) => {
+            const field = document.createElement('div');
+            const label = document.createElement('label');
+            label.className = 'block text-xs font-medium text-slate-600 mb-1';
+            label.htmlFor = `open-${pKey}-${oq.id}`;
+            label.textContent = oq.label;
+
+            const textarea = document.createElement('textarea');
+            textarea.id = `open-${pKey}-${oq.id}`;
+            textarea.rows = 2;
+            textarea.className = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600';
+            textarea.placeholder = 'Kurze Notiz für das Gespräch...';
+            textarea.value = pData.open[oq.id] || '';
+            textarea.addEventListener('input', (e) => {
+              state[pKey].open[oq.id] = e.target.value;
+              saveState();
+            });
+
+            field.appendChild(label);
+            field.appendChild(textarea);
+            openWrap.appendChild(field);
+          });
+
+          card.appendChild(openWrap);
+          container.appendChild(card);
+        });
+      }
+
+      function renderStats() {
+        const s1 = computePartnerStats('p1');
+        const s2 = computePartnerStats('p2');
+        const p1Label = state.p1.name.trim() || 'Partner 1';
+        const p2Label = state.p2.name.trim() || 'Partner 2';
+
+        document.getElementById('kpi-p1-score').textContent = `${s1.total} / 120`;
+        document.getElementById('kpi-p1-avg').textContent = `${p1Label} · Ø ${formatDe(s1.avg)} / 5,00`;
+        document.getElementById('kpi-p2-score').textContent = `${s2.total} / 120`;
+        document.getElementById('kpi-p2-avg').textContent = `${p2Label} · Ø ${formatDe(s2.avg)} / 5,00`;
+
+        const diff = Math.abs(s1.avg - s2.avg);
+        const diffEl = document.getElementById('kpi-diff');
+        diffEl.textContent = formatDe(diff);
+        diffEl.className = `text-3xl font-bold mt-1 ${diff >= 1 ? 'text-rose-600' : 'text-slate-900'}`;
+
+        const bothComplete = s1.count === 24 && s2.count === 24;
+        const minTotal = Math.min(s1.total, s2.total);
+        const recEl = document.getElementById('kpi-rec');
+        const recSubEl = document.getElementById('kpi-rec-sub');
+        const helpBox = document.getElementById('help-box');
+
+        if (!bothComplete) {
+          recEl.textContent = 'Noch unvollständig';
+          recSubEl.textContent = `P1: ${s1.count}/24 · P2: ${s2.count}/24`;
+          helpBox.innerHTML = '<p>Füllt beide Bögen vollständig aus, um eine verlässliche Gesamteinordnung zu erhalten. Zwischenergebnisse seht ihr bereits in den Diagrammen.</p>';
+        } else if (minTotal < 54 || diff >= 1.0) {
+          recEl.textContent = 'Externe Hilfe prüfen';
+          recEl.className = 'text-lg font-bold text-rose-600 mt-1 leading-snug';
+          recSubEl.textContent = diff >= 1.0 ? 'Große Wahrnehmungslücke' : 'Unter 54 Punkten';
+          helpBox.innerHTML = '<p class="font-semibold text-rose-800">Externe Moderation / Paarberatung empfohlen</p><p>Eure Werte deuten auf deutliche Distanz oder stark unterschiedliche Realitäten hin. Ein neutraler Dritter hilft oft schneller als weitere Selbsthilfe-Gespräche.</p>';
+        } else if (minTotal < 72) {
+          recEl.textContent = 'Workshop / Beratung';
+          recEl.className = 'text-lg font-bold text-amber-600 mt-1 leading-snug';
+          recSubEl.textContent = 'Belastete Phase (54–71)';
+          helpBox.innerHTML = '<p class="font-semibold text-amber-900">Frühe Unterstützung erwägen</p><p>Muster verfestigen sich leicht. Ein Paar-Workshop oder 3–5 präventive Beratungssitzungen können helfen, bevor es kippt.</p>';
+        } else if (minTotal < 96) {
+          recEl.textContent = 'Selbst-Experiment';
+          recEl.className = 'text-lg font-bold text-teal-700 mt-1 leading-snug';
+          recSubEl.textContent = 'Normale Reibung (72–95)';
+          helpBox.innerHTML = '<p class="font-semibold text-teal-900">Gute Basis für 2–4 Wochen Eigenarbeit</p><p>Nutzt eure 14-Tage-Experimente, wöchentliche Check-ins und den 4-Wochen-Tracker.</p>';
+        } else {
+          recEl.textContent = 'Stabiles Fundament';
+          recEl.className = 'text-lg font-bold text-emerald-700 mt-1 leading-snug';
+          recSubEl.textContent = '96–120 Punkte';
+          helpBox.innerHTML = '<p class="font-semibold text-emerald-900">Starke Grundlage</p><p>Schützt eure Routinen, bleibt konkret in der Wertschätzung und achtet auf kleine Signale im Alltag.</p>';
+        }
+
+        // Pillar Bars
+        const barsEl = document.getElementById('pillar-bars');
+        barsEl.innerHTML = '';
+        PILLARS.forEach((pillar) => {
+          const a1 = s1.pillarAvgs[pillar.id];
+          const a2 = s2.pillarAvgs[pillar.id];
+          const d = Math.abs(a1 - a2);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-1.5';
+          wrap.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-medium">
+              <span class="text-slate-800 font-semibold">${pillar.title}</span>
+              <span class="text-slate-500">P1: ${formatDe(a1)} · P2: ${formatDe(a2)} · Diff: ${formatDe(d)}</span>
+            </div>
+            <div class="space-y-1">
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-teal-700 rounded-full" style="width: ${(a1 / 5) * 100}%"></div>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full" style="width: ${(a2 / 5) * 100}%"></div>
+              </div>
+            </div>
+          `;
+          barsEl.appendChild(wrap);
+        });
+
+        // Radar Chart SVG
+        renderRadarChart(s1.pillarAvgs, s2.pillarAvgs);
+
+        // Red Flags
+        const flagsEl = document.getElementById('red-flags-list');
+        flagsEl.innerHTML = '';
+        const flags = [];
+
+        if (diff >= 1.0) {
+          flags.push({ level: 'warn', text: `Große Paardifferenz (${formatDe(diff)} Punkte im Schnitt) – ihr erlebt die Ehe teils sehr unterschiedlich.` });
+        }
+        const criticalItems = ['A4', 'A6', 'D2', 'D3'];
+        const p1CritLow = criticalItems.filter((id) => (state.p1.scores[id] || 0) > 0 && state.p1.scores[id] <= 2).length >= 3;
+        const p2CritLow = criticalItems.filter((id) => (state.p2.scores[id] || 0) > 0 && state.p2.scores[id] <= 2).length >= 3;
+        if (p1CritLow || p2CritLow) {
+          flags.push({ level: 'warn', text: 'Tonfall, Genervt-Wirkung oder Reparaturversuche (A4, A6, D2, D3) liegen mehrfach bei ≤ 2.' });
+        }
+        if ((s1.pillarAvgs.B > 0 && s1.pillarAvgs.B < 2.5) || (s2.pillarAvgs.B > 0 && s2.pillarAvgs.B < 2.5) ||
+            (s1.pillarAvgs.C > 0 && s1.pillarAvgs.C < 2.5) || (s2.pillarAvgs.C > 0 && s2.pillarAvgs.C < 2.5)) {
+          flags.push({ level: 'info', text: 'Dauer-Überforderung in Säule B oder C (< 2,5) – Entlastung priorisieren, bevor ihr große Themen diskutiert.' });
+        }
+        if (flags.length === 0) {
+          flags.push({ level: 'ok', text: 'Aktuell keine akuten Red Flags aus den eingetragenen Werten erkennbar.' });
+        }
+
+        flags.forEach((f) => {
+          const li = document.createElement('li');
+          const styleMap = {
+            warn: 'bg-rose-50 border-rose-200 text-rose-900',
+            info: 'bg-amber-50 border-amber-200 text-amber-900',
+            ok: 'bg-emerald-50 border-emerald-200 text-emerald-900'
+          };
+          li.className = `rounded-xl border px-3.5 py-2.5 ${styleMap[f.level]}`;
+          li.textContent = f.text;
+          flagsEl.appendChild(li);
+        });
+
+        // Items Comparison Table
+        const tbody = document.getElementById('items-comparison-body');
+        tbody.innerHTML = '';
+        const allItems = PILLARS.flatMap((p) => p.items);
+        allItems.forEach((item) => {
+          const v1 = state.p1.scores[item.id] || '–';
+          const v2 = state.p2.scores[item.id] || '–';
+          const numDiff = (typeof v1 === 'number' && typeof v2 === 'number') ? Math.abs(v1 - v2) : null;
+          const tr = document.createElement('tr');
+          if (item.highlight) tr.className = 'bg-amber-50/50';
+          tr.innerHTML = `
+            <td class="py-2.5 pr-3 font-bold text-slate-700">${item.id}</td>
+            <td class="py-2.5 pr-3 text-slate-700">${item.text}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-teal-700">${v1}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-indigo-600">${v2}</td>
+            <td class="py-2.5 pl-2 text-right font-semibold ${numDiff !== null && numDiff >= 2 ? 'text-rose-600' : 'text-slate-500'}">${numDiff !== null ? numDiff : '–'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderRadarChart(avg1, avg2) {
+        const svg = document.getElementById('radar-chart');
+        const cx = 180;
+        const cy = 152;
+        const maxR = 105;
+        const keys = ['A', 'B', 'C', 'D'];
+        const labels = ['Säule A\nPräsenz/Ton', 'Säule B\nVerantwortung', 'Säule C\nUnterstützung', 'Säule D\nReparatur/Sinn'];
+
+        function pt(i, val) {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 4;
+          const r = (val / 5) * maxR;
+          return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+        }
+
+        let html = '';
+        // Grid rings
+        [1, 2, 3, 4, 5].forEach((level) => {
+          const pts = keys.map((_, i) => pt(i, level).join(',')).join(' ');
+          html += `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+        });
+
+        // Axes & labels
+        keys.forEach((_, i) => {
+          const [x, y] = pt(i, 5);
+          html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#cbd5e1" stroke-width="1" />`;
+          const [lx, ly] = pt(i, 5.85);
+          const lines = labels[i].split('\n');
+          html += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" fill="#334155" font-weight="600">${lines[0]}<tspan x="${lx}" dy="13" font-size="10" fill="#64748b" font-weight="400">${lines[1]}</tspan></text>`;
+        });
+
+        const poly1 = keys.map((k, i) => pt(i, avg1[k] || 0).join(',')).join(' ');
+        const poly2 = keys.map((k, i) => pt(i, avg2[k] || 0).join(',')).join(' ');
+
+        html += `<polygon points="${poly1}" fill="rgba(15, 118, 110, 0.22)" stroke="#0f766e" stroke-width="2.2" />`;
+        html += `<polygon points="${poly2}" fill="rgba(79, 70, 229, 0.20)" stroke="#4f46e5" stroke-width="2.2" />`;
+
+        svg.innerHTML = html;
+      }
+
+      function renderTracker() {
+        const container = document.getElementById('tracker-weeks');
+        container.innerHTML = '';
+        let filled = 0;
+
+        state.tracker.forEach((entry, idx) => {
+          if ((entry.focus && entry.focus.trim()) || (entry.note && entry.note.trim())) filled += 1;
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Woche ${entry.week}</h3>
+              <label class="text-xs text-slate-600 flex items-center gap-2">
+                Stimmung (1–5):
+                <select data-tracker-mood="${idx}" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+                  ${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${String(entry.mood) === String(n) ? 'selected' : ''}>${n}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Fokus / Experiment</label>
+              <input type="text" data-tracker-focus="${idx}" value="${escapeAttr(entry.focus || '')}" placeholder="z. B. Ruhiger Ton beim Feierabend" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Kurz-Notiz beim Check-in</label>
+              <textarea rows="2" data-tracker-note="${idx}" placeholder="Was hat funktioniert? Wo war es eng?" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">${escapeHtml(entry.note || '')}</textarea>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        document.getElementById('tracker-summary').textContent = `${filled} / 4 Wochen erfasst`;
+
+        container.querySelectorAll('[data-tracker-mood]').forEach((el) => {
+          el.addEventListener('change', (e) => {
+            state.tracker[Number(e.target.dataset.trackerMood)].mood = e.target.value;
+            saveState();
+          });
+        });
+        container.querySelectorAll('[data-tracker-focus]').forEach((el) => {
+          el.addEventListener('input', (e) => {
+            state.tracker[Number(e.target.dataset.trackerFocus)].focus = e.target.value;
+            saveState();
+            updateTrackerBadge();
+          });
+        });
+        container.querySelectorAll('[data-tracker-note]').forEach((el) => {
+          el.addEventListener('input', (e) => {
+            state.tracker[Number(e.target.dataset.trackerNote)].note = e.target.value;
+            saveState();
+            updateTrackerBadge();
+          });
+        });
+      }
+
+      function updateTrackerBadge() {
+        const filled = state.tracker.filter((e) => (e.focus && e.focus.trim()) || (e.note && e.note.trim())).length;
+        const badge = document.getElementById('tracker-summary');
+        if (badge) badge.textContent = `${filled} / 4 Wochen erfasst`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/"/g, '&quot;');
+      }
+
+      function updateProgress() {
+        const pKey = state.activePartner;
+        const stats = computePartnerStats(pKey);
+        const label = state[pKey].name.trim() || (pKey === 'p1' ? 'Partner 1' : 'Partner 2');
+        document.getElementById('progress-label').textContent = `Fortschritt ${label}`;
+        document.getElementById('progress-text').textContent = `${stats.count} / 24 beantwortet`;
+        document.getElementById('progress-bar').style.width = `${(stats.count / 24) * 100}%`;
+      }
+
+      function syncHeaderInputs() {
+        const pKey = state.activePartner;
+        const otherKey = pKey === 'p1' ? 'p2' : 'p1';
+        document.getElementById('partner-name').value = state[pKey].name || '';
+        document.getElementById('partner-other-name').value = state[otherKey].name || state.otherName || '';
+        document.getElementById('audit-date').value = state.date || '';
+        document.getElementById('exp-p1').value = state.experiments.p1 || '';
+        document.getElementById('exp-p2').value = state.experiments.p2 || '';
+
+        const btnP1 = document.getElementById('btn-p1');
+        const btnP2 = document.getElementById('btn-p2');
+        btnP1.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${pKey === 'p1' ? 'bg-teal-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+        btnP2.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${pKey === 'p2' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      }
+
+      function setView(viewName) {
+        state.activeView = viewName;
+        document.getElementById('view-survey').classList.toggle('hidden', viewName !== 'survey');
+        document.getElementById('view-stats').classList.toggle('hidden', viewName !== 'stats');
+        document.getElementById('view-tracker').classList.toggle('hidden', viewName !== 'tracker');
+
+        const map = {
+          survey: 'tab-survey',
+          stats: 'tab-stats',
+          tracker: 'tab-tracker'
+        };
+        Object.entries(map).forEach(([k, id]) => {
+          const el = document.getElementById(id);
+          el.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${k === viewName ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+        });
+
+        if (viewName === 'stats') renderStats();
+        if (viewName === 'tracker') renderTracker();
+        saveState();
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-p1').addEventListener('click', () => {
+          state.activePartner = 'p1';
+          syncHeaderInputs();
+          updateProgress();
+          renderSurvey();
+          if (state.activeView === 'stats') renderStats();
+          saveState('Gewechselt zu Partner 1');
+        });
+
+        document.getElementById('btn-p2').addEventListener('click', () => {
+          state.activePartner = 'p2';
+          syncHeaderInputs();
+          updateProgress();
+          renderSurvey();
+          if (state.activeView === 'stats') renderStats();
+          saveState('Gewechselt zu Partner 2');
+        });
+
+        document.getElementById('tab-survey').addEventListener('click', () => setView('survey'));
+        document.getElementById('tab-stats').addEventListener('click', () => setView('stats'));
+        document.getElementById('tab-tracker').addEventListener('click', () => setView('tracker'));
+
+        document.getElementById('partner-name').addEventListener('input', (e) => {
+          state[state.activePartner].name = e.target.value;
+          updateProgress();
+          saveState();
+        });
+
+        document.getElementById('partner-other-name').addEventListener('input', (e) => {
+          const otherKey = state.activePartner === 'p1' ? 'p2' : 'p1';
+          state[otherKey].name = e.target.value;
+          state.otherName = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('audit-date').addEventListener('change', (e) => {
+          state.date = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('exp-p1').addEventListener('input', (e) => {
+          state.experiments.p1 = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('exp-p2').addEventListener('input', (e) => {
+          state.experiments.p2 = e.target.value;
+          saveState();
+        });
+
+        document.getElementById('btn-print').addEventListener('click', () => {
+          window.print();
+        });
+
+        const modal = document.getElementById('reset-modal');
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+        document.getElementById('cancel-reset').addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+        document.getElementById('confirm-reset').addEventListener('click', () => {
+          state = defaultState();
+          localStorage.removeItem(STORAGE_KEY);
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          syncHeaderInputs();
+          updateProgress();
+          renderSurvey();
+          renderStats();
+          renderTracker();
+          saveState('Alle Daten wurden zurückgesetzt.');
+        });
+      }
+
+      // Schnittstelle für die Synchronisation
+      let renderPending = false;
+      const isTyping = () => document.activeElement && document.activeElement.matches('textarea, input[type="text"], input[type="date"]');
+      function renderAll() {
+        if (isTyping()) { renderPending = true; return; }
+        renderPending = false;
+        syncHeaderInputs();
+        updateProgress();
+        renderSurvey();
+        renderStats();
+        renderTracker();
+      }
+      document.addEventListener('focusout', () => setTimeout(() => { if (renderPending) renderAll(); }, 100));
+      window.paarApp = {
+        getState: () => state,
+        applyRemote(data) {
+          const local = { activePartner: state.activePartner, activeView: state.activeView };
+          state = Object.assign(defaultState(), data, local, {
+            p1: Object.assign(createEmptyPartner(), data.p1 || {}),
+            p2: Object.assign(createEmptyPartner(), data.p2 || {}),
+            experiments: Object.assign({ p1: '', p2: '' }, data.experiments || {}),
+            tracker: defaultState().tracker.map((w, i) => Object.assign(w, (data.tracker || {})[i]))
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+      };
+
+      // Initial boot
+      bindEvents();
+      syncHeaderInputs();
+      updateProgress();
+      renderSurvey();
+      setView(state.activeView || 'survey');
+    })();
+  </script>
+
+  <div id="login" class="fixed inset-0 z-[60] bg-slate-50 flex items-center justify-center p-4 no-print">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-6 space-y-3 shadow-sm">
+      <h2 class="text-lg font-bold">Anmelden</h2>
+      <input id="login-mail" type="email" placeholder="E-Mail" autocomplete="username" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+      <input id="login-pass" type="password" placeholder="Passwort" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+      <button id="login-btn" type="button" class="w-full rounded-xl bg-teal-700 text-white font-medium py-2">Anmelden</button>
+      <p id="login-msg" class="text-sm text-rose-700"></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { initializeFirestore, persistentLocalCache, doc, setDoc, updateDoc, deleteField, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // HIER eure Werte aus der Firebase-Konsole einfügen
+    const firebaseConfig = {
+      apiKey: 'AIzaSyCeGhIXqt0XGaUTQRBvOaGWs3RDRiEO4xY',
+      authDomain: 'beziehungstagebuch.firebaseapp.com',
+      projectId: 'beziehungstagebuch',
+      appId: '1:334995069252:web:19d37791cda39ed8a25f11'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { localCache: persistentLocalCache() });
+    const ref = doc(db, 'paar', 'daten');
+    const $ = (id) => document.getElementById(id);
+    const msg = (t) => { $('login-msg').textContent = t; };
+
+    // Was geteilt wird (Ansicht und gewählter Partner bleiben je Handy)
+    const shared = (s) => JSON.parse(JSON.stringify({
+      p1: s.p1, p2: s.p2, experiments: s.experiments,
+      tracker: Object.assign({}, s.tracker), date: s.date || '', otherName: s.otherName || ''
+    }));
+    // Verschachteltes Objekt -> einzelne Felder, damit ihr euch nicht gegenseitig überschreibt
+    function flatten(obj, prefix = '', out = {}) {
+      for (const [k, v] of Object.entries(obj)) {
+        const path = prefix + k;
+        if (v && typeof v === 'object' && !Array.isArray(v)) flatten(v, path + '.', out);
+        else out[path] = v;
+      }
+      return out;
+    }
+
+    let last = null;
+    window.paarSync = {
+      push(state) {
+        if (!last) return;
+        const now = flatten(shared(state));
+        const changes = {};
+        for (const k in now) if (JSON.stringify(now[k]) !== JSON.stringify(last[k])) changes[k] = now[k];
+        for (const k in last) if (!(k in now)) changes[k] = deleteField();
+        last = now;
+        if (Object.keys(changes).length) updateDoc(ref, changes).catch((e) => alert('Sync-Fehler: ' + e.code));
+      }
+    };
+
+    $('login-btn').addEventListener('click', () => {
+      msg('');
+      signInWithEmailAndPassword(auth, $('login-mail').value.trim(), $('login-pass').value)
+        .catch((e) => msg('Anmeldung fehlgeschlagen: ' + e.code));
+    });
+
+    let stop = null;
+    onAuthStateChanged(auth, (user) => {
+      if (!user || stop) return;
+      stop = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+        if (!snap.exists()) {
+          if (!snap.metadata.fromCache) setDoc(ref, shared(window.paarApp.getState()));
+          return;
+        }
+        last = flatten(shared(Object.assign({}, snap.data(), { tracker: snap.data().tracker })));
+        window.paarApp.applyRemote(snap.data());
+        $('login').classList.add('hidden');
+      }, (e) => msg('Kein Zugriff: ' + e.code));
+    });
+  </script>
+</body>
+
+</html>
