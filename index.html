@@ -109,9 +109,53 @@ function fazit(x, a, b) {
   const color = (low || far) ? 'bg-amber-50 border-amber-200' : 'bg-slate-50';
   return `<div class="${color} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${tips.map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
 }
+const mean = a => { const v = a.filter(n => n !== null); return v.length ? v.reduce((x,y) => x+y) / v.length : null; };
+const COL = { p1:'#0f766e', p2:'#4f46e5' };
+const num = n => n === null ? '–' : n.toFixed(1).replace('.', ',');
+const legend = () => `<p class="text-sm"><span class="text-teal-700">● ${esc(name('p1'))}</span> &nbsp; <span class="text-indigo-600">● ${esc(name('p2'))}</span></p>`;
+
+function overview() {
+  const d = last28(), now = d.slice(21), before = d.slice(14,21);
+  return card(`<h2 class="font-bold">Diese Woche</h2><div class="grid grid-cols-2 gap-2">${['p1','p2'].map(p => {
+    const a = mean(now.map(x => avg(x,p,'all'))), b = mean(before.map(x => avg(x,p,'all'))), n = now.filter(x => avg(x,p,'all') !== null).length;
+    const tr = a === null || b === null ? 'kein Vorwochenwert' : `${a-b >= 0 ? '▲ +' : '▼ '}${num(a-b)} zur Vorwoche`;
+    return `<div class="border rounded-xl p-3"><p class="text-xs">${esc(name(p))}</p><p class="text-3xl font-bold" style="color:${COL[p]}">${num(a)}</p><p class="text-xs text-slate-500">${tr}<br>${n} von 7 Tagen</p></div>`;
+  }).join('')}</div>`);
+}
+function radar() {
+  const ax = P.filter(x => x.id !== 'E'), pt = (i,v) => { const w = -Math.PI/2 + i*Math.PI/2, r = v*19; return [170 + r*Math.cos(w), 125 + r*Math.sin(w)]; };
+  let h = [1,2,3,4,5].map(v => `<polygon points="${ax.map((_,i) => pt(i,v)).join(' ')}" fill="none" stroke="#e2e8f0"/>`).join('');
+  ax.forEach((x,i) => { const [a,b] = [[170,16],[335,120],[170,240],[5,120]][i]; h += `<text x="${a}" y="${b}" font-size="11" text-anchor="${['middle','end','middle','start'][i]}">${['Zuwendung','Verantwortung','Unterstützung','Reparatur'][i]}</text>`; });
+  ['p1','p2'].forEach(p => { const v = ax.map(x => mean(last28().map(d => avg(d,p,x.id))));
+    if (v.some(n => n !== null)) h += `<polygon points="${v.map((n,i) => pt(i,n||0))}" fill="${COL[p]}" fill-opacity=".18" stroke="${COL[p]}" stroke-width="2"/>`; });
+  return card(`<h2 class="font-bold">Radar (4 Wochen)</h2><svg viewBox="0 0 340 250" class="w-full">${h}</svg>${legend()}`);
+}
+function heat() {
+  const d = last28(), color = v => v === null ? '#f1f5f9' : `hsl(${(v-1)*30},70%,72%)`;
+  const rows = P.map(x => `<p class="text-xs mt-2">${x.t}</p><div class="grid grid-cols-4 gap-1">${[0,1,2,3].map(w => {
+    const v = mean(d.slice(w*7,w*7+7).flatMap(t => [avg(t,'p1',x.id), avg(t,'p2',x.id)]));
+    return `<div class="rounded-lg text-center text-sm py-2" style="background:${color(v)}">${num(v)}</div>`; }).join('')}</div>`).join('');
+  return card(`<h2 class="font-bold">Wochen-Heatmap (ihr zusammen)</h2><p class="text-xs text-slate-500">Links vor 3 Wochen, rechts diese Woche. Grün ist gut, rot ist niedrig.</p>${rows}`);
+}
+function questions() {
+  const list = P.flatMap(x => x.q.map((q,i) => {
+    const k = x.id+i, [a,b] = ['p1','p2'].map(p => mean(last28().map(d => { const n = data.days?.[d]?.[p]?.[k]; return n > 0 ? (k === 'A5' ? 6-n : n) : null; })));
+    return { q, a, b };
+  })).filter(r => r.a !== null && r.b !== null).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b) || (x.a+x.b) - (y.a+y.b));
+  if (!list.length) return '';
+  const X = v => 10 + (v-1)*75;
+  const row = r => `<div><p class="text-xs">${r.q}</p><svg viewBox="0 0 320 24" class="w-full"><line x1="10" x2="310" y1="12" y2="12" stroke="#e2e8f0" stroke-width="2"/><line x1="${X(r.a)}" x2="${X(r.b)}" y1="12" y2="12" stroke="#f59e0b" stroke-width="5"/><circle cx="${X(r.a)}" cy="12" r="7" fill="${COL.p1}"/><circle cx="${X(r.b)}" cy="12" r="5" fill="${COL.p2}"/></svg><p class="text-xs text-slate-500">${num(r.a)} zu ${num(r.b)}</p></div>`;
+  const strong = [...list].sort((x,y) => (y.a+y.b) - (x.a+x.b));
+  return card(`<h2 class="font-bold">Größte Unterschiede je Frage</h2><p class="text-xs text-slate-500">Links 1, rechts 5 (rechts ist gut).</p>${list.slice(0,5).map(row).join('')}${legend()}`)
+    + card(`<h2 class="font-bold">Stärken und Baustellen</h2><p class="text-sm font-semibold text-emerald-700">Eure drei Stärken</p><ul class="list-disc pl-4 text-sm">${strong.slice(0,3).map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul><p class="text-sm font-semibold text-rose-700">Eure drei Baustellen</p><ul class="list-disc pl-4 text-sm">${strong.slice(-3).reverse().map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul>`);
+}
+function weekdays() {
+  const v = [1,2,3,4,5,6,0].map(w => mean(last28().filter(d => new Date(d+'T12:00').getDay() === w).flatMap(d => [avg(d,'p1','all'), avg(d,'p2','all')])));
+  return card(`<h2 class="font-bold">Wochentage</h2><div class="flex items-end gap-1 h-32">${v.map((n,i) => `<div class="flex-1 text-center text-xs"><div>${num(n)}</div><div class="bg-teal-600 rounded-t" style="height:${n === null ? 0 : n*18}px"></div>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</div>`).join('')}</div><p class="text-xs text-slate-500">Bei nur 4 Werten je Tag sind das Hinweise, keine Beweise.</p>`);
+}
 function statsView() {
   const f = n => n.toFixed(1).replace('.', ',');
-  return card(`<h2 class="font-bold">Vergleich der letzten 4 Wochen</h2><p class="text-xs text-slate-500">Nur Tage, an denen ihr beide die Säule ausgefüllt habt. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
+  return overview() + radar() + heat() + questions() + weekdays() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Nur Tage, an denen ihr beide die Säule ausgefüllt habt. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
   + P.map(x => {
     const both = last28().map(d => [avg(d,'p1',x.id), avg(d,'p2',x.id)]).filter(a => a[0] !== null && a[1] !== null);
     if (!both.length) return card(`<h3 class="font-semibold">${x.t}</h3><p class="text-sm text-slate-500">Noch keine gemeinsamen Tage.</p>`);
