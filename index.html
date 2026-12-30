@@ -83,7 +83,7 @@ button[data-k].text-white,button[data-k].text-white.bg-indigo-600{box-shadow:non
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V23</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V24</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -281,15 +281,12 @@ const KW = [
   ['Vermissen','f','Ich habe dich heute vermisst.',1],
   ['Lächeln','f','Dein Lächeln tut mir gut.',1],
   ['Schön','f','Du siehst für mich wunderschön aus.',1],
-  ['Glück','f','Ich bin glücklich, dass es dich gibt.',1],
   ['Team','f','Wir beide sind ein gutes Team.',1],
-  ['Gedacht','f','Ich habe heute an dich gedacht.',1],
   ['Umarmung','w','dich fest zu umarmen',2],
   ['Zeit zu zweit','w','einen ruhigen Moment nur mit dir',2],
   ['Kuss','w','deinen nächsten Kuss',2],
   ['Kuscheln','w','einen Abend zum Kuscheln mit dir',2],
   ['Spaziergang','w','einen Spaziergang mit dir',2],
-  ['Ohne Handy','w','einen Abend mit dir ohne Handy',2],
   ['Date','w','unser nächstes Date',2],
   ['Pause','f','Gönn dir heute eine kleine Pause.',3],
   ['Durchatmen','f','Atme zwischendurch dreimal tief durch.',3],
@@ -299,12 +296,10 @@ const KW = [
   ['Zeit für dich','f','Nimm dir heute Zeit nur für dich.',3],
   ['Achtsam','f','Achte heute auf einen schönen kleinen Moment.',4],
   ['Sinne','f','Halte kurz inne: Was hörst und riechst du gerade?',4],
-  ['Sanft','f','Sei heute sanft mit dir.',4],
   ['Gut zu dir','f','Tu dir heute etwas Gutes.',4],
   ['Viel lachen','f','Ich wünsche dir heute viel zu lachen.',5],
   ['Dein Lachen','f','Ich möchte dich heute lachen sehen.',5],
-  ['Gemeinsam lachen','f','Lass uns heute zusammen über etwas Albernes lachen.',5],
-  ['Leichtigkeit','f','Ich wünsche dir einen leichten, fröhlichen Tag.',5]];
+  ['Gemeinsam lachen','f','Lass uns heute zusammen über etwas Albernes lachen.',5]];
 let kwSel = [], kwDay = '';
 const und = a => a.length > 1 ? a.slice(0,-1).join(', ') + ' und ' + a.at(-1) : a[0];
 function sentence(sel) {
@@ -321,9 +316,21 @@ function kwTap(i) {
   const text = [own, sentence(kwSel)].filter(Boolean).join(' ');
   (( data.notes ||= {})[d] ||= {})[me] = text; later('z'+me+d, { notes:{ [d]:{ [me]: text } } });
 }
+let zOpen = false;
+// Auf „Heute“ nur eine kleine Karte, geschrieben wird auf einer eigenen Seite
 function noteCard() {
-  const o = other(), got = data.notes?.[shift(morning(),-1)]?.[o];
-  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schrieb dir gestern:</b> ${esc(got)}</p>` : '') + `<p class="text-sm">Tippe bis zu 3 Wörter an. Dein Satz erscheint sofort im Feld.</p><textarea data-z="1" rows="4" placeholder="Hier erscheint dein Satz. Oder schreib selbst …" class="w-full border rounded-xl p-2">${esc(data.notes?.[today()]?.[me]||'')}</textarea><div class="kws">${KW.map((k,i) => btn(kwDay === today() && kwSel.includes(i), `data-kw="${i}"`, KWG[k[3]].split(' ')[0] + ' ' + k[0])).join('')}</div><p class="text-xs text-slate-500">${esc(name(o))} sieht ihn erst morgen früh.</p>`);
+  const o = other(), got = data.notes?.[shift(morning(),-1)]?.[o], mine = data.notes?.[today()]?.[me];
+  return card(`<h2 class="font-bold">💌 Zettel</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schrieb dir gestern:</b> ${esc(got)}</p>` : '')
+    + (mine ? `<p class="text-sm">Dein Zettel für morgen ist gespeichert ✓</p>` : '')
+    + `<div class="flex">${btn(true, 'data-zet="1"', (mine ? 'Zettel ändern' : 'Zettel für ' + esc(name(o)) + ' schreiben'))}</div>`);
+}
+function notePage() {
+  const o = other();
+  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>
+    <textarea data-z="1" rows="4" placeholder="Tippe unten auf bis zu 3 Wörter oder schreib selbst …" class="w-full border rounded-xl p-2">${esc(data.notes?.[today()]?.[me]||'')}</textarea>
+    <div class="kws">${KW.map((k,i) => btn(kwDay === today() && kwSel.includes(i), `data-kw="${i}"`, k[0])).join('')}</div>
+    <div class="flex">${btn(true, 'data-zet="0"', 'Fertig')}</div>
+    <p class="text-xs text-slate-500">Wird automatisch gespeichert. ${esc(name(o))} sieht ihn erst morgen früh.</p>`);
 }
 // Kommunikationstraining: 35 Tage, ohne Wiederholung
 const FEEL = `Angst: Furcht, Sorge, Beklemmung, Bangigkeit, Panik
@@ -525,6 +532,7 @@ function bearCard() {
       : '<p class="text-sm">Für gestern gibt es noch keinen gemeinsamen schönen Moment. Heute habt ihr eine neue Chance.</p>'}</section>`;
 }
 function dayView() {
+  if (zOpen) return notePage();
   const s = data.days?.[date]?.[me] || {};
   return hero() + bearCard() + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
     <p class="text-xs text-slate-500">Ja/Nein: ist es heute passiert? Skala: 1 = gar nicht, 5 = voll. „–“ = keine Gelegenheit.</p>`)
@@ -749,6 +757,7 @@ function render() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
+  if (d.zet) { zOpen = d.zet === '1'; render(); window.scrollTo(0,0); return; }
   if (d.kw) { kwTap(Number(d.kw)); render(); return; }
   if (d.me) { me = d.me; view = 'day'; date = today(); window.scrollTo(0,0); }
   else if (d.all) showAll = true;
@@ -762,7 +771,7 @@ document.addEventListener('click', e => {
   else if (d.range) range = d.range;
   else if (d.cal === 'back') calDay = shift(calDay,-1);
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
-  else if (d.view) view = d.view;
+  else if (d.view) { view = d.view; zOpen = false; }
   else if (d.k) {
     const first = val(date,me,d.k) === undefined, v = d.v === 'J' || d.v === 'N' ? d.v : Number(d.v);
     ((( data.days ||= {})[date] ||= {})[me] ||= {})[d.k] = v;
