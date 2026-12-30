@@ -35,11 +35,15 @@ button[data-k]{border-radius:999px}
 #tabs button{font-size:.68rem;padding:.35rem .1rem;line-height:1.3}
 #leaf.tear{animation:tear .6s ease-in forwards;transform-origin:top left}
 @keyframes tear{to{transform:translate(30px,120%) rotate(18deg);opacity:0}}
+main[data-v=stats] section h2,main[data-v=stats] section h3{display:block;margin:-1rem -1rem .5rem;padding:.85rem 1rem;border-radius:1.25rem 1.25rem 0 0;background:linear-gradient(135deg,#0f766e,#4f46e5);color:#fff;font-size:1.15rem;font-weight:700}
+main[data-v=stats] section h2::before{display:none}
+.tip{border-left:6px solid #f59e0b;background:#fffbeb;border-radius:.9rem;padding:.75rem}
+.tip .todo{margin-top:.5rem;background:#fff;border-radius:.6rem;padding:.6rem;font-weight:500}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V9</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V10</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -87,37 +91,6 @@ const REF = [
  ['Nur ihr', ['Was unterscheidet {P} für dich von allen anderen Menschen?','Warum glaubst du, dass {P} dir auch in Zukunft Halt geben wird?','Was beeindruckt dich daran, wie {P} mit {K} umgeht?','Was möchtest du am liebsten von {P} lernen, gibst es aber ungern zu?']]
 ];
 let mine = null, theirs = null, myRef = null, refErr = '';
-const TIPS = `Sag heute eine Sache, die du an deinem Partner schätzt, und nenne ein Beispiel.
-Legt beim Essen beide Handys in einen anderen Raum.
-Frag: „Was war heute dein schwerster Moment?“ Und hör nur zu.
-Umarmt euch 20 Sekunden lang.
-Übernimm eine Aufgabe, die sonst beim anderen liegt, ganz bis zum Ende.
-Ersetze heute einen Vorwurf durch einen Wunsch: „Ich wünsche mir …“
-Trink deinen Kaffee oder Tee ohne Ablenkung und schmecke bewusst.
-Schreib deinem Partner eine kurze, liebe Nachricht.
-Frag: „Womit kann ich dich heute entlasten?“
-Erzählt euch eine schöne Erinnerung an eure Anfangszeit.
-Atme vor einer gereizten Antwort dreimal langsam aus.
-Geht zusammen zehn Minuten an die frische Luft.
-Gib dem anderen 30 Minuten freie Zeit ohne Rückfragen.
-Begrüße deinen Partner zuerst, bevor du etwas anderes tust.
-Lacht zusammen: ein altes Foto, ein Video, ein Insider.
-Wenn es hitzig wird: Pause ankündigen und eine Uhrzeit zum Weiterreden nennen.
-Plant eine kleine Verabredung für die nächsten sieben Tage.
-Bedanke dich für etwas, das sonst selbstverständlich ist.
-Frag nach einem Traum oder Plan, über den ihr lange nicht gesprochen habt.
-Mach eine kurze Pause und spüre, wie deine Füße den Boden berühren.
-Klärt in zehn Minuten die Termine der Woche und wer was übernimmt.
-Gib heute in einem kleinen Punkt nach, der dir nicht wirklich wichtig ist.
-Sag, was du brauchst, bevor du gereizt bist.
-Macht gemeinsam etwas Kleines für euer Kind und genießt den Moment.
-Entschuldige dich für etwas ohne das Wort „aber“.
-Tu heute etwas nur für dich, ohne schlechtes Gewissen.
-Frag: „Wann hast du dich mir zuletzt nah gefühlt?“
-Bring dem anderen unaufgefordert eine Kleinigkeit mit.
-Nenne abends drei Dinge, die heute gut waren.
-Sag Nein zu einer Erwartung, die dir nicht guttut.
-Schaut gemeinsam zurück: Was hat uns in diesen Wochen gutgetan?`.split('\n');
 const DEEP = `Wann hast du dich zuletzt wirklich gesehen gefühlt?
 Welche Angst sprichst du selten aus?
 Was würdest du tun, wenn du nicht scheitern könntest?
@@ -184,13 +157,12 @@ const today = () => iso(new Date());
 const shift = (d,n) => new Date(Date.parse(d) + n*864e5).toISOString().slice(0,10);
 let calDay = localStorage.getItem('torn') === today() ? today() : shift(today(),-1);
 function calView() {
-  const d = new Date(calDay + 'T12:00'), i = (((Date.parse(calDay) - Date.parse('2026-12-30'))/864e5) % TIPS.length + TIPS.length) % TIPS.length;
+  const d = new Date(calDay + 'T12:00'), i = (((Date.parse(calDay) - Date.parse('2026-12-30'))/864e5) % FACTS.length + FACTS.length) % FACTS.length;
   return `<div id="leaf" class="bg-white rounded-2xl overflow-hidden shadow-xl text-center">
     <div class="bg-rose-600 text-white py-3 font-bold border-b-4 border-dashed border-white">${d.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</div>
     <p class="text-slate-500 pt-4">${d.toLocaleDateString('de-DE',{weekday:'long'})}</p>
     <p class="font-bold leading-none" style="font-size:6rem">${d.getDate()}</p>
-    <p class="text-lg px-6 pt-5">${TIPS[i]}</p>
-    <div class="mx-4 mt-4 rounded-xl bg-emerald-50 p-4"><p class="text-xs font-semibold text-emerald-700">Gut zu wissen</p><p>${FACTS[i]}</p></div>
+        <div class="mx-4 mt-4 rounded-xl bg-emerald-50 p-4"><p class="text-xs font-semibold text-emerald-700">Gut zu wissen</p><p>${FACTS[i]}</p></div>
     <div class="m-4 rounded-xl bg-indigo-50 p-4"><p class="text-xs font-semibold text-indigo-700">Frage zum Nachsinnen</p><p>${DEEP[i]}</p></div></div>
     <div class="flex gap-2">${btn(false,'data-cal="back"','‹ Zurückblättern')}${calDay < today() ? btn(true,'data-cal="tear"','Blatt abreißen ✂️','bg-rose-600') : ''}</div>`;
 }
@@ -226,6 +198,16 @@ const last28 = () => [...Array(28)].map((_, i) => { const d = new Date(date + 'T
 const card = h => `<section class="bg-white border rounded-2xl p-4 space-y-3">${h}</section>`;
 const btn = (on, attr, label, color='bg-teal-700') => `<button ${attr} class="flex-1 rounded-xl border p-2 text-sm ${on ? color+' text-white' : 'bg-white'}">${label}</button>`;
 
+function streak() {
+  const has = d => [...DAILY].some(k => val(d,me,k) !== undefined);
+  let d = has(today()) ? today() : shift(today(),-1), n = 0;
+  while (has(d)) { n++; d = shift(d,-1); }
+  return n;
+}
+function noteCard() {
+  const o = other(), got = data.notes?.[date]?.[o] || data.notes?.[shift(date,-1)]?.[o];
+  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schreibt dir:</b> ${esc(got)}</p>` : '') + `<textarea data-z="1" rows="2" placeholder="Ein Dank oder ein lieber Satz …" class="w-full border rounded-xl p-2">${esc(data.notes?.[date]?.[me]||'')}</textarea>`);
+}
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
   return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
@@ -233,8 +215,8 @@ function dayView() {
   + (() => {
     const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
-      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
-    return `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
+      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
+    return noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
       + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '');
   })();
 }
@@ -369,7 +351,7 @@ const HELP = {
 function scores(p) {
   return P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = last28().map(d => val(d,p,k)).filter(n => n > 0); return v.length ? { k, q, area:x.t, a:mean(v), days:v.length } : null; }).filter(Boolean));
 }
-const tipLine = (r, extra) => `<div class="border rounded-xl p-3"><p class="text-xs text-slate-500">${r.area} · ${extra}</p><p class="text-sm font-semibold">${r.q}</p><p class="text-sm">👉 ${HELP[r.k] || ''}</p></div>`;
+const tipLine = (r, extra) => `<div class="tip"><p class="text-xs font-bold uppercase text-amber-700">${r.area} · ${extra}</p><p class="font-bold">${r.q}</p><p class="todo">👉 ${HELP[r.k] || ''}</p></div>`;
 function plan() {
   const sc = { p1:scores('p1'), p2:scores('p2') };
   if (!sc.p1.length && !sc.p2.length) return card('<h2 class="font-bold">Fazit</h2><p class="text-sm">Füllt den ersten Fragebogen aus, dann erscheinen hier eure Empfehlungen.</p>');
@@ -419,7 +401,8 @@ function render() {
   $('tabs').innerHTML = [['day','✏️','Heute'],['ref','💬','Nachdenken'],['cal','🗓️','Kalender'],['chart','📈','Verlauf'],['stats','💡','Analyse']].map(([v,i,l]) => btn(view===v, `data-view="${v}"`, i+'<br>'+l, 'bg-slate-800')).join('');
   const shown = P.flatMap(x => x.q.map((_,i) => key(x,i))).filter(k => DAILY.has(k) || isFull(date));
   const total = shown.length, done = shown.filter(k => val(date,me,k) !== undefined).length;
-  $('prog').innerHTML = view === 'day' ? `<p class="mb-1">${date.split('-').reverse().join('.')}: ${done} von ${total} beantwortet</p><div id="bar"><div style="width:${done/total*100}%"></div></div>` : '';
+  $('prog').innerHTML = view === 'day' ? `<p class="mb-1">${date.split('-').reverse().join('.')}: ${done} von ${total} beantwortet${streak() > 1 ? ' · 🔥 ' + streak() + ' Tage in Folge' : ''}</p><div id="bar"><div style="width:${done/total*100}%"></div></div>` : '';
+  $('main').dataset.v = view;
   $('main').innerHTML = view === 'start' ? startView() : view === 'cal' ? calView() : view === 'day' ? dayView() : view === 'chart' ? chart() : view === 'ref' ? reflectView() : statsView();
 }
 document.addEventListener('click', e => {
@@ -431,13 +414,22 @@ document.addEventListener('click', e => {
   else if (d.cal === 'back') calDay = shift(calDay,-1);
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
   else if (d.view) view = d.view;
-  else if (d.k) save({ days:{ [date]:{ [me]:{ [d.k]: Number(d.v) } } } });
+  else if (d.k) {
+    const first = val(date,me,d.k) === undefined, v = Number(d.v);
+    ((( data.days ||= {})[date] ||= {})[me] ||= {})[d.k] = v;
+    save({ days:{ [date]:{ [me]:{ [d.k]: v } } } });
+    document.activeElement.blur(); render();
+    if (first) { const list = [...document.querySelectorAll('[data-q]')], at = list.findIndex(el => el.dataset.q === d.k);
+      list.slice(at+1).find(el => val(date,me,el.dataset.q) === undefined)?.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    return;
+  }
   else return;
   document.activeElement.blur(); render();
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.o && myRef) { mine[t.dataset.o] = t.value; clearTimeout(timers[t.dataset.o]); timers[t.dataset.o] = setTimeout(() => setDoc(myRef, { [t.dataset.o]: t.value }, { merge:true }).catch(e => alert('Nicht gespeichert: ' + e.code)), 700); }
+  if (t.dataset.z) { (( data.notes ||= {})[date] ||= {})[me] = t.value; later('z'+me+date, { notes:{ [date]:{ [me]: t.value } } }); }
   const n = t.dataset.name;
   if (n) { data.names = { ...data.names, [n]: t.value }; if (n !== 'kind') t.nextElementSibling.textContent = 'Als ' + name(n) + ' starten'; later('name'+n, { names:{ [n]: t.value } }); }
 });
