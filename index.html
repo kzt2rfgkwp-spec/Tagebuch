@@ -39,7 +39,7 @@ button[data-k]{border-radius:999px}
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V8</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V9</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -63,12 +63,12 @@ const auth = getAuth(app);
 const ref = doc(initializeFirestore(app, { localCache: persistentLocalCache() }), 'paar', 'daten');
 
 const P = [
- { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n','K3'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich nicht spüren lassen, dass ich genervt bin.','Ich habe Schwieriges zu einem passenden Zeitpunkt angesprochen.'] },
- { id:'C', t:'Unterstützung', k:['C0','C1','C2','C3','C4'], q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.','Ich habe dir Mut gemacht oder mich mit dir gefreut.'] },
- { id:'D', t:'Wertschätzung & Reparatur', k:['D0','D1','D2','D3','D4'], q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.','Ich habe dein Entgegenkommen oder deine Entschuldigung angenommen.'] },
- { id:'E', t:'Gesamtbild', k:['E0','E1','E2','E3','E4','E5'], q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.','Ich habe mich auf unsere gemeinsame Zukunft gefreut.'] },
- { id:'F', t:'Nähe & Elternteam', k:['F0','F1','F3','G0','G1','G2','F4'], q:['Wir hatten liebevolle körperliche Nähe.','Ich habe mich dafür interessiert, was dich innerlich beschäftigt.','Ich habe mit dir gelacht oder etwas Schönes geteilt.','Ich habe dich als Elternteil unterstützt.','Ich habe dein Vorgehen mit unserem Kind nicht vor anderen kritisiert.','Ich habe mich mit dir beim Kind gut abgestimmt.','Ich habe bewusst Zeit nur für uns geschaffen.'] },
- { id:'H', t:'Meine Entwicklung', k:['H0','H1','H2','H3','H6','H7','H8','H9'], q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.','Ich habe heute kleine Pausen gemacht.','Ich war heute achtsam (bewusst riechen, schmecken, fühlen, hören).','Ich habe gut für meinen Körper gesorgt (Schlaf, Essen, Bewegung).'] }
+ { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n','K3','K4'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich nicht spüren lassen, dass ich genervt bin.','Ich habe Schwieriges zu einem passenden Zeitpunkt angesprochen.','Ich habe dich nach deinem Tag gefragt und wirklich zugehört.'] },
+ { id:'C', t:'Unterstützung', k:['C0','C1','C2','C3','C4','C5'], q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.','Ich habe dir Mut gemacht oder mich mit dir gefreut.','Ich habe dir heute eine Kleinigkeit erleichtert.'] },
+ { id:'D', t:'Wertschätzung & Reparatur', k:['D0','D1','D2','D3','D4','D5'], q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.','Ich habe dein Entgegenkommen oder deine Entschuldigung angenommen.','Ich habe mich heute bei dir für etwas Konkretes bedankt.'] },
+ { id:'E', t:'Gesamtbild', k:['E0','E1','E2','E3','E4','E5','E6'], q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.','Ich habe mich auf unsere gemeinsame Zukunft gefreut.','Ich bin heute gern zu dir nach Hause gekommen oder habe mich auf dich gefreut.'] },
+ { id:'F', t:'Nähe & Elternteam', k:['F0','F1','F3','G0','G1','G2','F4','F5'], q:['Wir hatten liebevolle körperliche Nähe.','Ich habe mich dafür interessiert, was dich innerlich beschäftigt.','Ich habe mit dir gelacht oder etwas Schönes geteilt.','Ich habe dich als Elternteil unterstützt.','Ich habe dein Vorgehen mit unserem Kind nicht vor anderen kritisiert.','Ich habe mich mit dir beim Kind gut abgestimmt.','Ich habe bewusst Zeit nur für uns geschaffen.','Ich habe dich heute bewusst berührt oder umarmt.'] },
+ { id:'H', t:'Meine Entwicklung', k:['H0','H1','H2','H3','H6','H7','H8','H9','H10'], q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.','Ich habe heute kleine Pausen gemacht.','Ich war heute achtsam (bewusst riechen, schmecken, fühlen, hören).','Ich habe gut für meinen Körper gesorgt (Schlaf, Essen, Bewegung).','Ich bin heute mit Zuversicht durch den Tag gegangen.'] }
 ];
 const iso = d => new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const key = (x,i) => x.k?.[i] ?? x.id+i;
@@ -83,7 +83,8 @@ const REF = [
  ['Sicherheit', ['Wann fühlst du dich mit {P} sicher, und wann allein?','Was brauchst du von {P}, wenn du dich zurückziehst oder laut wirst?']],
  ['Stress', ['Was soll {P} tun, wenn es dir schlecht geht, und was besser nicht?','Welcher Stress von außen landet gerade bei euch?']],
  ['Streit und Versöhnung', ['Welches Streitthema kehrt wieder, und was wünschst du dir dabei eigentlich?','Wann wirkt eine Entschuldigung von {P} auf dich ehrlich?']],
- ['Zukunft', ['Wofür soll eure Familie in drei Jahren stehen?','Was aus deiner Kindheit willst du weitergeben, und was nicht?','Bei welchem eigenen Traum wünschst du dir Unterstützung von {P}?']]
+ ['Zukunft', ['Wofür soll eure Familie in drei Jahren stehen?','Was aus deiner Kindheit willst du weitergeben, und was nicht?','Bei welchem eigenen Traum wünschst du dir Unterstützung von {P}?']],
+ ['Nur ihr', ['Was unterscheidet {P} für dich von allen anderen Menschen?','Warum glaubst du, dass {P} dir auch in Zukunft Halt geben wird?','Was beeindruckt dich daran, wie {P} mit {K} umgeht?','Was möchtest du am liebsten von {P} lernen, gibst es aber ungern zu?']]
 ];
 let mine = null, theirs = null, myRef = null, refErr = '';
 const TIPS = `Sag heute eine Sache, die du an deinem Partner schätzt, und nenne ein Beispiel.
@@ -148,6 +149,37 @@ Was genießt du an unserer Intimität besonders?
 Wie willst du mit mir alt werden?
 Was würdest du deinem früheren Ich über die Liebe sagen?
 Was hat sich in diesen Wochen zwischen uns verändert?`.split('\n');
+const FACTS = `Die Behauptung „Jede zweite Ehe wird geschieden“ ist laut Statistischem Bundesamt ein Mythos.
+Nach den Werten von 2025 würde nur gut jede vierte Ehe in den ersten 25 Jahren geschieden (Destatis).
+In stabilen Paaren kommen im Streit etwa fünf positive Momente auf einen negativen (Gottman).
+Gemeinsam Neues zu erleben kann die Zufriedenheit beleben (Aron).
+Sich über gute Nachrichten des anderen mitzufreuen stärkt die Beziehung (Gable).
+Ausgesprochene Dankbarkeit fördert das Gefühl von Verbundenheit (Algoe).
+In einem Experiment dämpfte Händchenhalten mit dem Partner die Stressreaktion im Gehirn (Coan).
+Die Harvard-Langzeitstudie zeigt: Gute Beziehungen hängen eng mit Gesundheit und Glück bis ins Alter zusammen.
+Gute soziale Beziehungen gehen mit höherer Lebenserwartung einher (Holt-Lunstad).
+Wer den Partner wohlwollend sieht, ist im Schnitt zufriedener (Murray).
+Ein Streit, aus Sicht eines neutralen Dritten aufgeschrieben, half Paaren, zufrieden zu bleiben (Finkel).
+Viele Paarkonflikte lösen sich nie ganz. Das ist normal, wichtig ist der Umgang damit (Gottman).
+Häufiger als einmal pro Woche Sex machte Paare in Studien im Schnitt nicht noch glücklicher (Muise).
+Zärtlichkeit im Alltag hängt mit Wohlbefinden zusammen (Debrot).
+Sich verstanden und wertgeschätzt zu fühlen ist ein Kern von Nähe (Reis).
+Paare, die Stress gemeinsam bewältigen, sind im Schnitt zufriedener (Bodenmann).
+Verlässliche Treue schafft Planbarkeit. Entscheidend sind laut Forschung Ehrlichkeit und klare Absprachen.
+Nach einer Geburt sinkt die Zufriedenheit oft etwas. Das ist häufig und kein Zeichen des Scheiterns (Doss).
+Eltern, die sich gegenseitig stützen, helfen auch der Entwicklung des Kindes (Feinberg).
+Kleine Reaktionen auf „Schau mal“ zählen: Stabile Paare gehen viel öfter darauf ein (Gottman).
+Gemeinsames Lachen geht mit größerer Beziehungsqualität einher (Kurtz und Algoe).
+Freundlichkeit mit sich selbst hilft auch dem Umgang miteinander (Neff).
+Schlechter Schlaf begünstigt Konflikte. Manchmal hilft Ausschlafen mehr als Ausdiskutieren.
+Optimistische Menschen streiten oft konstruktiver (Assad).
+Eine Umarmung kann die Stimmung an Konflikttagen abfedern (Murphy).
+Wer an die Wachstumsfähigkeit der Beziehung glaubt, geht Probleme eher an (Knee).
+Autonomie und Nähe schließen sich nicht aus. Beides trägt zur Zufriedenheit bei.
+Sich gegenseitig bei persönlichen Zielen zu fördern, tut beiden gut (Michelangelo-Effekt).
+Die meisten Menschen unterschätzen, wie sehr sich andere über Dank freuen (Kumar und Epley).
+Rituale wie ein fester Abschied geben Halt im Alltag.
+Ihr investiert gerade bewusst in eure Beziehung. Das ist ein guter Anfang.`.split('\n');
 const today = () => iso(new Date());
 const shift = (d,n) => new Date(Date.parse(d) + n*864e5).toISOString().slice(0,10);
 let calDay = localStorage.getItem('torn') === today() ? today() : shift(today(),-1);
@@ -158,17 +190,18 @@ function calView() {
     <p class="text-slate-500 pt-4">${d.toLocaleDateString('de-DE',{weekday:'long'})}</p>
     <p class="font-bold leading-none" style="font-size:6rem">${d.getDate()}</p>
     <p class="text-lg px-6 pt-5">${TIPS[i]}</p>
+    <div class="mx-4 mt-4 rounded-xl bg-emerald-50 p-4"><p class="text-xs font-semibold text-emerald-700">Gut zu wissen</p><p>${FACTS[i]}</p></div>
     <div class="m-4 rounded-xl bg-indigo-50 p-4"><p class="text-xs font-semibold text-indigo-700">Frage zum Nachsinnen</p><p>${DEEP[i]}</p></div></div>
     <div class="flex gap-2">${btn(false,'data-cal="back"','‹ Zurückblättern')}${calDay < today() ? btn(true,'data-cal="tear"','Blatt abreißen ✂️','bg-rose-600') : ''}</div>`;
 }
 function startView() {
-  return card(`<h2 class="font-bold">Wer bist du?</h2>` + ['p1','p2'].map(p => `<div class="space-y-2 border rounded-2xl p-3"><input data-name="${p}" value="${esc(data.names?.[p]||'')}" placeholder="Name eintragen" class="w-full border rounded-xl p-2"><button data-me="${p}" class="w-full rounded-xl p-3 font-semibold text-white ${p==='p1'?'bg-teal-700':'bg-indigo-600'}">Als ${esc(name(p))} starten</button></div>`).join(''));
+  return card(`<h2 class="font-bold">Wer bist du?</h2><label class="block text-sm">Name eures Kindes (einmal eintragen)<input data-name="kind" value="${esc(data.names?.kind||'')}" class="w-full border rounded-xl p-2"></label>` + ['p1','p2'].map(p => `<div class="space-y-2 border rounded-2xl p-3"><input data-name="${p}" value="${esc(data.names?.[p]||'')}" placeholder="Name eintragen" class="w-full border rounded-xl p-2"><button data-me="${p}" class="w-full rounded-xl p-3 font-semibold text-white ${p==='p1'?'bg-teal-700':'bg-indigo-600'}">Als ${esc(name(p))} starten</button></div>`).join(''));
 }
 function reflectView() {
   if (!mine) return card(`<p class="text-sm">${refErr ? 'Speichern noch nicht möglich: In Firebase fehlen die neuen Regeln (' + refErr + '). Veröffentliche sie und öffne die App neu.' : 'Wird geladen …'}</p>`);
   const open = new Date() >= REVEAL, P2 = esc(name(me === 'p1' ? 'p2' : 'p1'));
   return card(`<h2 class="font-bold">Zum Nachdenken</h2><p class="text-sm"><b>So geht’s:</b> Jede Frage ist an <b>dich</b> gerichtet. Du antwortest über dich und ${P2}. ${P2} beantwortet auf dem eigenen Handy dieselben Fragen über sich und dich.</p><p class="text-sm">Such dir eine Frage aus, schreib ein paar Sätze, fertig. Es wird automatisch gespeichert. Später lest ihr eure Antworten gegenseitig und sprecht darüber.</p><p class="text-sm">${open ? 'Die Studie ist beendet. Ihr seht jetzt beide Antworten.' : 'Dein Partner sieht deine Antworten in der App erst ab dem 30.01.2027.'}</p>`)
-  + REF.map(([title, qs], g) => card(`<h2 class="font-bold">${title}</h2>` + qs.map((q,i) => { const k = `r${g}_${i}`; return `<label class="block text-sm">${q.replaceAll('{P}', P2)}<textarea data-o="${k}" rows="3" class="w-full border rounded-xl p-2 mt-1">${esc(mine[k]||'')}</textarea></label>` + (open ? `<p class="text-sm bg-indigo-50 rounded-xl p-2 whitespace-pre-wrap"><b>Antwort deines Partners:</b> ${esc(theirs?.[k] || 'noch keine')}</p>` : ''); }).join(''))).join('');
+  + REF.map(([title, qs], g) => card(`<h2 class="font-bold">${title}</h2>` + qs.map((q,i) => { const k = `r${g}_${i}`; return `<label class="block text-sm">${q.replaceAll('{P}', P2).replaceAll('{K}', esc(data.names?.kind || 'eurem Kind'))}<textarea data-o="${k}" rows="3" class="w-full border rounded-xl p-2 mt-1">${esc(mine[k]||'')}</textarea></label>` + (open ? `<p class="text-sm bg-indigo-50 rounded-xl p-2 whitespace-pre-wrap"><b>Antwort deines Partners:</b> ${esc(theirs?.[k] || 'noch keine')}</p>` : ''); }).join(''))).join('');
 }
 
 let data = {}, me = localStorage.getItem('me') || 'p1', view = 'start', date = iso(new Date()), pick = 'all', dirty = false;
@@ -179,8 +212,8 @@ const save = obj => setDoc(ref, obj, { merge:true }).catch(e => alert('Sync-Fehl
 const timers = {};
 const later = (key, obj) => { clearTimeout(timers[key]); timers[key] = setTimeout(() => save(obj), 700); };
 
-const DAILY = new Set(['A1','A2','A4','A5n','C0','C4','F4','D0','D1','E0','E1','F0','F3','H0','H7','H8']);
-const isFull = d => { const n = Math.round((Date.parse(d) - Date.parse('2026-12-30')) / 864e5); return n <= 0 || n % 7 === 0; };
+const DAILY = new Set(['K4','C5','D5','E6','F5','H10','A1','A2','A4','A5n','C0','C4','F4','D0','D1','E0','E1','F0','F3','H0','H7','H8']);
+const isFull = d => { const n = Math.round((Date.parse(d) - Date.parse('2026-12-30')) / 864e5); return n % 7 === 0; };
 let showAll = false;
 function avg(day, p, pillar, kind = 'd') {
   const v = [];
@@ -198,12 +231,11 @@ function dayView() {
   return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
     <p class="text-xs text-slate-500">1 = gar nicht, 5 = voll. „–“ = heute keine Gelegenheit.</p>`)
   + (() => {
-    const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date) || showAll;
+    const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
       return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
     return `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
-      + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false)
-              : card(`<p class="text-sm">Die Wochenfragen kommen alle 7 Tage ab dem 30.12.2026.</p><div class="flex">${btn(false,'data-all="1"','Wochenfragen jetzt ausfüllen')}</div>`));
+      + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '');
   })();
 }
 // Zeiträume von 31 Tagen ab dem 30.12.2026
@@ -212,32 +244,58 @@ function period() {
   const n = Math.max(0, Math.floor((Date.parse(date) - start) / (31*day)));
   return [...Array(31)].map((_, i) => new Date(start + (n*31+i)*day).toISOString().slice(0,10));
 }
-function chart() {
-  const days = period(), X = i => 28 + i*10.2, Y = v => 180 - (v-1)*40;
-  let h = [1,2,3,4,5].map(v => `<line x1="24" x2="335" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="8" y="${Y(v)+4}" font-size="11">${v}</text>`).join('');
-  [0,7,14,21,30].forEach(i => h += `<text x="${X(i)}" y="200" font-size="10" text-anchor="middle">${days[i].slice(8)}.${days[i].slice(5,7)}.</text>`);
-  [['p1','#0f766e'],['p2','#4f46e5']].forEach(([p,c]) => {
-    let prev = null;
-    days.forEach((d,i) => { const v = pick === 'week' ? avg(d,p,'all','w') : avg(d,p,pick);
-      if (v !== null) { if (prev) h += `<line x1="${prev[0]}" y1="${prev[1]}" x2="${X(i)}" y2="${Y(v)}" stroke="${c}" stroke-width="2"/>`; h += `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${c}"/>`; }
-      prev = v === null ? null : [X(i), Y(v)];
-    });
-  });
-  return card(`<h2 class="font-bold">Verlauf ${period()[0].split('-').reverse().join('.')} bis ${period()[30].split('-').reverse().join('.')}</h2>
-    <select id="pick" class="w-full border rounded-lg p-2"><option value="all">Tägliche Fragen: alle Säulen</option><option value="week" ${pick==='week'?'selected':''}>Wochenfragen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
-    <svg viewBox="0 0 345 205" class="w-full">${h}</svg>
-    <p class="text-sm"><span class="text-teal-700">● ${esc(name('p1'))}</span> &nbsp; <span class="text-indigo-600">● ${esc(name('p2'))}</span></p>`);
+let range = 'month', pts = null;
+function trendData() {
+  const all = period(), o = Math.max(0, Math.floor((Date.parse(date) - Date.parse(all[0])) / 6048e5));
+  return range === 'month' ? all : [...Array(7)].map((_,i) => shift(all[0], o*7+i));
 }
-
+const value = (d,p) => pick === 'week' ? avg(d,p,'all','w') : avg(d,p,pick);
+const other = () => me === 'p1' ? 'p2' : 'p1';
+function chart() {
+  const days = trendData(), X = i => 6 + i*328/(days.length-1), Y = v => 165 - (v-1)*37;
+  const mineV = days.map(d => value(d,me)), theirV = days.map(d => value(d,other()));
+  const have = mineV.filter(v => v !== null), diff = have.length > 1 ? have.at(-1) - have[0] : 0;
+  const color = diff >= 0 ? '#059669' : '#e11d48';
+  const path = arr => { const q = arr.map((v,i) => v === null ? null : [X(i),Y(v)]).filter(Boolean); return q.map((c,i) => (i ? 'L' : 'M') + c.join(' ')).join(''); };
+  const dots = (arr,c,r) => arr.map((v,i) => v === null ? '' : `<circle cx="${X(i)}" cy="${Y(v)}" r="${r}" fill="${c}"/>`).join('');
+  let at = mineV.findLastIndex(v => v !== null); if (at < 0) at = 0;
+  pts = { days, X, Y, at };
+  const short = d => d.slice(8) + '.' + d.slice(5,7) + '.';
+  return card(`<select id="pick" class="w-full border rounded-lg p-2"><option value="all">Tagesfragen: gesamt</option><option value="week" ${pick==='week'?'selected':''}>Wochenfragen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
+    <div><p class="text-sm text-slate-500">${esc(name(me))}</p><p class="text-4xl font-bold">${num(mean(mineV))}</p><p class="text-sm font-semibold" style="color:${color}">${have.length > 1 ? (diff >= 0 ? '▲ +' : '▼ ') + num(diff) + ' Trend im Zeitraum' : 'Trend ab zwei Einträgen'}</p></div>
+    <svg id="plot" viewBox="0 0 340 180" class="w-full" style="touch-action:pan-y">
+      ${have.length ? `<line x1="0" x2="340" y1="${Y(mean(mineV))}" y2="${Y(mean(mineV))}" stroke="#94a3b8" stroke-dasharray="2 5"/>` : ''}
+      <path d="${path(theirV)}" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>${dots(theirV,'#cbd5e1',2)}
+      <path d="${path(mineV)}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots(mineV,color,range==='week'?5:2.5)}
+      <line id="cur" x1="${X(at)}" x2="${X(at)}" y1="0" y2="180" stroke="#0f172a" stroke-width="1"/>
+    </svg>
+    <div class="flex justify-between text-xs text-slate-400"><span>${short(days[0])}</span><span>${short(days.at(-1))}</span></div>
+    <div class="flex gap-2">${btn(range==='week','data-range="week"','Woche','bg-slate-800')}${btn(range==='month','data-range="month"','Monat','bg-slate-800')}</div>
+    <p class="text-xs text-slate-400">Fahre mit dem Finger über die Linie. Grau: ${esc(name(other()))}.</p>
+    <div id="info">${dayInfo(days[at])}</div>`);
+}
+function dayInfo(d) {
+  const rows = P.flatMap(x => x.q.map((q,i) => ({ q, v: val(d,me,key(x,i)) }))).filter(r => r.v > 0).sort((a,b) => b.v - a.v);
+  const list = (t,c,a) => a.length ? `<p class="text-sm font-semibold ${c}">${t}</p><ul class="list-disc pl-4 text-sm">${a.map(r => `<li>${r.q} (${r.v})</li>`).join('')}</ul>` : '';
+  return `<div class="bg-slate-50 rounded-xl p-3 space-y-1"><p class="font-bold">${d.split('-').reverse().join('.')}</p><p class="text-sm">${esc(name(me))} ${num(value(d,me))} · ${esc(name(other()))} ${num(value(d,other()))}</p>${list('Lief gut','text-emerald-700',rows.filter(r => r.v >= 4).slice(0,3))}${list('War schwer','text-rose-700',rows.filter(r => r.v <= 2).slice(-3))}${rows.length ? '' : '<p class="text-sm text-slate-500">Keine Einträge an diesem Tag.</p>'}</div>`;
+}
+function scrub(e) {
+  const svg = e.target.closest?.('#plot'); if (!svg || !pts) return;
+  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 340;
+  const i = Math.max(0, Math.min(pts.days.length-1, Math.round((x-6) / 328 * (pts.days.length-1))));
+  $('cur').setAttribute('x1', pts.X(i)); $('cur').setAttribute('x2', pts.X(i)); $('info').innerHTML = dayInfo(pts.days[i]);
+}
+document.addEventListener('pointerdown', scrub);
+document.addEventListener('pointermove', scrub);
 const B = {
- A:[['John Gottman, „Die 7 Geheimnisse der glücklichen Ehe“','Auf Kontaktangebote eingehen: Wenn der andere etwas zeigt oder erzählt, kurz hinschauen und eine Rückfrage stellen.','Diese Woche jeden Tag einmal bewusst reagieren, bevor ihr weitermacht.'],
-    ['Gary Chapman, „Die 5 Sprachen der Liebe“ (beliebt, aber wissenschaftlich nur schwach belegt)','Gesten kommen unterschiedlich an: Worte, Zeit, Geschenke, Hilfe, Berührung.','Jeder nennt drei Gesten, über die er sich wirklich freut. Der andere macht diese Woche zwei davon.'],
+ A:[['John Gottman, „Die 7 Geheimnisse der glücklichen Ehe“','Auf Kontaktangebote eingehen: kurz hinschauen und eine Rückfrage stellen.','Diese Woche jeden Tag einmal bewusst reagieren, bevor ihr weitermacht.'],
+    ['Gary Chapman, „Die 5 Sprachen der Liebe“ (beliebt, aber wissenschaftlich nur schwach belegt)','Gesten kommen unterschiedlich an: Worte, Zeit, Geschenke, Hilfe, Berührung.','Jeder nennt drei Gesten, über die er sich freut. Der andere macht diese Woche zwei davon.'],
     ['Gottman: sanfter Gesprächseinstieg','Statt Vorwurf: Gefühl, Anlass, Wunsch.','„Ich bin gerade überreizt, weil es laut ist. Gib mir bitte 15 Minuten.“']],
- C:[['Guy Bodenmann, „Was Paare stark macht“','Stress von außen gemeinsam bewältigen: erst erzählen und zuhören, dann unterstützen.','Zweimal pro Woche: 10 Minuten erzählt einer vom Stress, 10 Minuten fragt der andere nach Gefühlen, dann Tausch. Keine Ratschläge vorab.'],
+ C:[['Guy Bodenmann, „Was Paare stark macht“','Stress von außen gemeinsam bewältigen: erst zuhören, dann unterstützen.','Zweimal pro Woche 10 Minuten erzählen lassen, ohne Ratschläge, dann Tausch.'],
     ['Sue Johnson, „Halt mich fest“','Hinter Ärger oder Rückzug steckt oft die Frage: Bist du für mich da?','Sagt je einen Satz: „Wenn ich mich zurückziehe, brauche ich eigentlich …“']],
- D:[['Gottman: Reparaturversuche','Ein kleines Signal kann eine Eskalation stoppen.','Vereinbart ein Wort („Pause“). Danach mindestens 20 Minuten beruhigen und eine Uhrzeit zum Weiterreden nennen.'],
+ D:[['Gottman: Reparaturversuche','Ein kleines Signal kann eine Eskalation stoppen.','Vereinbart ein Wort („Pause“). Mindestens 20 Minuten beruhigen und eine Uhrzeit zum Weiterreden nennen.'],
     ['Marshall Rosenberg, „Gewaltfreie Kommunikation“','Beobachtung, Gefühl, Bedürfnis, Bitte.','„Als du aufs Handy geschaut hast, war ich enttäuscht. Mir ist Nähe wichtig. Legst du es beim Essen weg?“']],
- E:[['Gottman: Partner-Landkarte','Zufriedenheit wächst, wenn man die Innenwelt des anderen kennt.','Ein Abend pro Woche ohne Handy. Fragen: Was beschäftigt dich? Worauf freust du dich? Was fehlt dir?'],
+ E:[['Gottman: Partner-Landkarte','Zufriedenheit wächst, wenn man die Innenwelt des anderen kennt.','Ein Abend pro Woche ohne Handy: Was beschäftigt dich? Worauf freust du dich?'],
     ['Gottman: Wertschätzungskultur','Viele kleine gute Momente puffern Konflikte.','Jeden Abend eine konkrete Sache nennen: „Danke, dass du heute …“']],
  F:[['Gottman: Freundschaft als Fundament','Kleine gemeinsame Rituale halten Nähe im Alltag.','Sechs Sekunden Kuss zum Abschied und eine Umarmung beim Heimkommen.'],
     ['Aron: gemeinsam Neues erleben','Neue Erlebnisse beleben die Beziehung.','Diesen Monat etwas tun, das ihr beide noch nie gemacht habt.'],
@@ -247,14 +305,12 @@ const B = {
 };
 function fazit(x, a, b) {
   const far = Math.abs(a-b) >= 1, low = a < 3 && b < 3, one = !low && (a < 3 || b < 3);
-  let t = [];
-  if (low) t.push('<b>Ihr liegt beide niedrig.</b> Dieser Bereich läuft gerade schlecht. Seht das als gemeinsame Aufgabe, nicht als Schuld eines Einzelnen. Sucht euch genau eine Übung aus und probiert sie 14 Tage. Bleibt es über mehrere Wochen so, ist eine Paarberatung sinnvoll.');
-  if (far) t.push(`<b>Ihr liegt weit auseinander.</b> ${esc(name(a > b ? 'p1' : 'p2'))} bewertet das eigene Verhalten deutlich höher als ${esc(name(a > b ? 'p2' : 'p1'))}. Da jeder sich selbst einschätzt, kann das an mehr Einsatz oder an einem strengeren Maßstab liegen. Fragt einander nach je einem Beispiel aus den letzten Tagen.`);
+  const t = [];
+  if (low) t.push('<b>Ihr liegt beide niedrig.</b> Seht das als gemeinsame Aufgabe, nicht als Schuld eines Einzelnen. Probiert eine Übung 14 Tage lang. Bleibt es über Wochen so, ist eine Paarberatung sinnvoll.');
+  if (far) t.push(`<b>Ihr liegt weit auseinander.</b> ${esc(name(a > b ? 'p1' : 'p2'))} bewertet das eigene Verhalten deutlich höher. Das kann an mehr Einsatz oder an einem strengeren Maßstab liegen. Fragt einander nach je einem Beispiel.`);
   if (one && !far) t.push('<b>Einer von euch liegt niedrig.</b> Fragt, was gerade im Weg steht (Schlaf, Stress, Kind, Dienst) und was der andere abnehmen kann.');
-  if (!t.length) t.push(a >= 4 && b >= 4 ? '<b>Das läuft gut.</b> Sagt euch, was genau funktioniert, und behaltet es bei.' : '<b>Solide, mit Luft nach oben.</b> Wählt eine kleine Sache für die nächste Woche.');
-  const tips = B[x.id];
-  const color = (low || far) ? 'bg-amber-50 border-amber-200' : 'bg-slate-50';
-  return `<div class="${color} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${tips.map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
+  if (!t.length) t.push(a >= 4 && b >= 4 ? '<b>Das läuft gut.</b> Sagt euch, was funktioniert, und behaltet es bei.' : '<b>Solide, mit Luft nach oben.</b> Wählt eine kleine Sache für die nächste Woche.');
+  return `<div class="${low || far ? 'bg-amber-50 border-amber-200' : 'bg-slate-50'} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${B[x.id].map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
 }
 const mean = a => { const v = a.filter(n => n !== null); return v.length ? v.reduce((x,y) => x+y) / v.length : null; };
 const COL = { p1:'#0f766e', p2:'#4f46e5' };
@@ -302,6 +358,7 @@ function weekdays() {
   return card(`<h2 class="font-bold">Wochentage</h2><div class="flex items-end gap-1 h-32">${v.map((n,i) => `<div class="flex-1 text-center text-xs"><div>${num(n)}</div><div class="bg-teal-600 rounded-t" style="height:${n === null ? 0 : n*18}px"></div>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</div>`).join('')}</div><p class="text-xs text-slate-500">Bei nur 4 Werten je Tag sind das Hinweise, keine Beweise.</p>`);
 }
 const HELP = {
+ K4:'Frag: „Was war heute gut, was war anstrengend?“ und frag einmal nach.', C5:'Nimm ungefragt einen kleinen Handgriff ab.', D5:'Ein Satz genügt: „Danke, dass du heute …“', E6:'Denk auf dem Heimweg an eine Sache, auf die du dich bei deinem Partner freust.', F5:'Begrüßt euch mit einer Umarmung, bevor etwas anderes passiert.', H10:'Nenne morgens eine Sache, auf die du dich heute freust.',
  A0:'Antworte heute auf jedes „Schau mal“ mit Blickkontakt und einer Rückfrage.', A1:'Legt für 10 Minuten beide Handys weg. Lass ausreden und fasse dann in einem Satz zusammen.', K1:'Frage „Habe ich richtig verstanden, dass …?“, bevor du antwortest.', K2:'Forme einen Vorwurf um: „Ich bin erschöpft und wünsche mir …“', K3:'Fragt vorher: „Passt es gerade?“ Nicht zwischen Tür und Angel oder spät nachts.', A2:'Streiche „immer“ und „nie“. Nenne eine konkrete Situation.', A4:'Verknüpfe eine Geste mit einem festen Moment, etwa dem Heimkommen.', A5n:'Sag früh: „Ich bin gereizt, es liegt nicht an dir. Ich brauche 15 Minuten.“',
  C0:'Frage zuerst: „Zuhören, trösten oder lösen?“', C1:'Biete ein konkretes Zeitfenster an: „Samstag von 10 bis 12 gehört dir.“', C2:'Sprich bei 7 von 10 auf der Stresskurve, nicht erst bei 10.', C3:'Frag nach einem Projekt oder Hobby und hake zwei Tage später nach.', C4:'Reagiere auf gute Nachrichten mit Freude und Nachfragen: „Erzähl, wie war das?“',
  D0:'Lobe Verhalten statt Eigenschaft: „Danke, dass du nachts aufgestanden bist.“', D1:'Geh innerhalb eines Tages zu: „Das vorhin tat mir leid. Können wir neu starten?“', D2:'Nenne deinen Anteil in einem Satz, ohne „aber“.', D3:'Vereinbart das Wort „Pause“ und direkt eine Uhrzeit zum Weiterreden.', D4:'Ein „Danke, dass du kommst“ reicht. Klären könnt ihr danach.',
@@ -330,9 +387,22 @@ function plan() {
   });
   return h;
 }
+function weekTask() {
+  const n = Math.floor((Date.parse(date) - Date.parse('2026-12-30')) / 864e5);
+  if (n < 0) return '';
+  const w = shift('2026-12-30', n - n % 7), days = [...Array(7)].map((_,i) => shift(w, i-6)), de = d => d.split('-').reverse().join('.');
+  return card(`<h2 class="font-bold">📌 Wochenanalyse vom ${de(w)}</h2><p class="text-sm">Eine Aufgabe pro Person für die nächsten 7 Tage.</p>` + ['p1','p2'].map(p => {
+    const done = P.some(x => x.q.some((_,i) => !DAILY.has(key(x,i)) && val(w,p,key(x,i)) !== undefined));
+    if (!done) return `<p class="text-sm"><b>${esc(name(p))}:</b> erscheint, sobald die Wochenfragen vom ${de(w)} ausgefüllt sind.</p>`;
+    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = days.map(d => val(d,p,k)).filter(z => z > 0); return v.length ? { k, q, area:x.t, a:mean(v) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
+    if (!sc.length) return '';
+    const good = sc.at(-1);
+    return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Gut lief: „${good.q}“ (${num(good.a)})</p>` + tipLine(sc[0], 'Deine Aufgabe · zuletzt ' + num(sc[0].a));
+  }).join(''));
+}
 function statsView() {
   const f = n => n.toFixed(1).replace('.', ',');
-  return plan() + overview() + radar() + heat() + questions() + weekdays() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
+  return weekTask() + plan() + overview() + radar() + heat() + questions() + weekdays() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
   + P.map(x => {
     const m = (p,k) => mean(last28().map(d => avg(d,p,x.id,k)));
     const [a,b] = ['p1','p2'].map(p => mean([m(p,'d'), m(p,'w')]));
@@ -347,7 +417,7 @@ function render() {
   $('who').innerHTML = view === 'start' ? '' : btn(false, 'data-view="start"', `👤 ${esc(name(me))} · wechseln`);
   $('tabs').style.display = view === 'start' ? 'none' : '';
   $('tabs').innerHTML = [['day','✏️','Heute'],['ref','💬','Nachdenken'],['cal','🗓️','Kalender'],['chart','📈','Verlauf'],['stats','💡','Analyse']].map(([v,i,l]) => btn(view===v, `data-view="${v}"`, i+'<br>'+l, 'bg-slate-800')).join('');
-  const shown = P.flatMap(x => x.q.map((_,i) => key(x,i))).filter(k => DAILY.has(k) || isFull(date) || showAll);
+  const shown = P.flatMap(x => x.q.map((_,i) => key(x,i))).filter(k => DAILY.has(k) || isFull(date));
   const total = shown.length, done = shown.filter(k => val(date,me,k) !== undefined).length;
   $('prog').innerHTML = view === 'day' ? `<p class="mb-1">${date.split('-').reverse().join('.')}: ${done} von ${total} beantwortet</p><div id="bar"><div style="width:${done/total*100}%"></div></div>` : '';
   $('main').innerHTML = view === 'start' ? startView() : view === 'cal' ? calView() : view === 'day' ? dayView() : view === 'chart' ? chart() : view === 'ref' ? reflectView() : statsView();
@@ -357,6 +427,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.me) { me = d.me; view = 'day'; date = today(); window.scrollTo(0,0); }
   else if (d.all) showAll = true;
+  else if (d.range) range = d.range;
   else if (d.cal === 'back') calDay = shift(calDay,-1);
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
   else if (d.view) view = d.view;
@@ -368,7 +439,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.o && myRef) { mine[t.dataset.o] = t.value; clearTimeout(timers[t.dataset.o]); timers[t.dataset.o] = setTimeout(() => setDoc(myRef, { [t.dataset.o]: t.value }, { merge:true }).catch(e => alert('Nicht gespeichert: ' + e.code)), 700); }
   const n = t.dataset.name;
-  if (n) { data.names = { ...data.names, [n]: t.value }; t.nextElementSibling.textContent = 'Als ' + name(n) + ' starten'; later('name'+n, { names:{ [n]: t.value } }); }
+  if (n) { data.names = { ...data.names, [n]: t.value }; if (n !== 'kind') t.nextElementSibling.textContent = 'Als ' + name(n) + ' starten'; later('name'+n, { names:{ [n]: t.value } }); }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'date' && e.target.value) { date = e.target.value; showAll = false; e.target.blur(); render(); }
