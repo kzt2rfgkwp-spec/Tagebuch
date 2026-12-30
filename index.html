@@ -43,7 +43,7 @@ main[data-v=stats] section h2::before{display:none}
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V13</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V14</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -84,7 +84,8 @@ P.forEach(x => { const keep = x.q.map((q,i) => [x.k?.[i] ?? x.id+i, q]).filter((
   x.k = keep.map(a => a[0]); x.q = keep.map(a => a[1]); });
 const key = (x,i) => x.k[i];
 // gespeicherte Antworten der früheren Genervt-Frage werden umgedreht übernommen
-const val = (day,p,k) => { const o = data.days?.[day]?.[p] || {}; return o[k] ?? (k === 'A5n' && o.A5 > 0 ? 6-o.A5 : undefined); };
+const YN = new Set(['A4','AG','C5','CL','D0','DW','FZ','F4','H0','H7']);
+const val = (day,p,k) => { const o = data.days?.[day]?.[p] || {}, v = o[k] ?? (k === 'A5n' && o.A5 > 0 ? 6-o.A5 : undefined); return YN.has(k) && v > 0 ? undefined : v; };
 
 // Reflexion: je Konto ein eigenes Dokument
 const UIDS = ['X3FGk4vGzlU84vABs9GNBEsTAdr2','FVQsOTwoxjcCdyN8JFhX2vcnLTh2'];
@@ -183,7 +184,7 @@ function reflectView() {
   + REF.map(([title, qs], g) => card(`<h2 class="font-bold">${title}</h2>` + qs.map((q,i) => { const k = `r${g}_${i}`; return `<label class="block text-sm">${q.replaceAll('{P}', P2).replaceAll('{K}', esc(data.names?.kind || 'eurem Kind'))}<textarea data-o="${k}" rows="3" class="w-full border rounded-xl p-2 mt-1">${esc(mine[k]||'')}</textarea></label>` + (open ? `<p class="text-sm bg-indigo-50 rounded-xl p-2 whitespace-pre-wrap"><b>Antwort deines Partners:</b> ${esc(theirs?.[k] || 'noch keine')}</p>` : ''); }).join(''))).join('');
 }
 
-let data = {}, me = localStorage.getItem('me') || 'p1', view = 'start', date = iso(new Date()), pick = 'all', dirty = false;
+let data = {}, me = localStorage.getItem('me') || 'p1', view = 'start', date = iso(new Date()), pick = 'E', dirty = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const name = p => data.names?.[p] || (p === 'p1' ? 'Partner 1' : 'Partner 2');
@@ -195,10 +196,17 @@ const DAILY = new Set(['AG','A4','A5n','CL','C0','C5','DW','D0','FZ','F4','E0','
 // Drei Sichtweisen, getrennt ausgewertet: Ich (eigenes Verhalten), Du (beim anderen beobachtet), Wir (Säule E)
 const PAIRS = [['A','A4','AG','Liebevolle Geste'],['C','C5','CL','Alltag erleichtert'],['D','D0','DW','Wertschätzung'],['F','F4','FZ','Zeit für uns']];
 const SEEN = new Set(PAIRS.map(a => a[2]));
+function rate(p, keys, n) {
+  const v = last28().slice(-n).flatMap(d => keys.map(k => val(d,p,k))).filter(a => a === 'J' || a === 'N');
+  return v.length ? { yes: v.filter(a => a === 'J').length, total: v.length, share: v.filter(a => a === 'J').length / v.length } : null;
+}
+const pct = r => r ? Math.round(r.share*100) + ' %' : '–';
+const times = r => r ? `${r.yes} von ${r.total} Tagen` : '–';
 function pair(p, [, ich, du], n = 28) {
   const o = p === 'p1' ? 'p2' : 'p1';
-  const v = last28().slice(-n).map(d => [val(d,p,ich), val(d,o,du)]).filter(a => a[0] > 0 && a[1] > 0);
-  return v.length >= 3 ? { self: mean(v.map(a => a[0])), felt: mean(v.map(a => a[1])), n: v.length } : null;
+  const v = last28().slice(-n).map(d => [val(d,p,ich), val(d,o,du)]).filter(a => a.every(x => x === 'J' || x === 'N'));
+  const sh = i => v.filter(a => a[i] === 'J').length;
+  return v.length >= 3 ? { self: sh(0)/v.length, felt: sh(1)/v.length, yesSelf: sh(0), yesFelt: sh(1), n: v.length } : null;
 }
 const isFull = d => d === '2026-12-30' || (d > '2026-12-30' && new Date(d+'T12:00').getDay() === 3);
 let showAll = false;
@@ -344,22 +352,31 @@ const GOOD = 3.5, LOW = 2.5;
 function ampel() {
   const days = [...Array(14)].map((_,i) => shift(date, i-13));
   const rows = P.map(x => {
-    const v = ['p1','p2'].map(p => { const a = days.map(d => mean([avg(d,p,x.id), avg(d,p,x.id,'w')])).filter(n => n !== null); return a.length >= 5 ? mean(a) : null; });
-    if (v.includes(null)) return `<p class="text-sm">⚪ ${x.t}: noch zu wenig Tage</p>`;
-    const min = Math.min(...v), gap = x.id === 'E' ? Math.abs(v[0]-v[1]) >= 1 : PAIRS.filter(q => q[0] === x.id).some(q => ['p1','p2'].some(p => { const r = pair(p,q,14); return r && Math.abs(r.self-r.felt) >= 1; }));
-    const [dot, text] = min < LOW ? ['🔴','etwas ändern'] : min < GOOD || gap ? ['🟡', gap ? 'darüber sprechen' : 'beobachten'] : ['🟢','so weitermachen'];
-    return `<p class="text-sm">${dot} <b>${x.t}</b>: ${num(v[0])} und ${num(v[1])} – ${text}</p>`;
+    const keys = x.q.map((_,i) => key(x,i)).filter(k => !SEEN.has(k));
+    const v = ['p1','p2'].map(p => {
+      const sc = days.flatMap(d => keys.filter(k => !YN.has(k)).map(k => val(d,p,k))).filter(n => n > 0);
+      const r = rate(p, keys.filter(k => YN.has(k)), 14);
+      return { a: sc.length >= 3 ? mean(sc) : null, r: r && r.total >= 5 ? r : null };
+    });
+    if (v.some(o => o.a === null && !o.r)) return `<p class="text-sm">⚪ ${x.t}: noch zu wenig Antworten</p>`;
+    const red = v.some(o => (o.a !== null && o.a < LOW) || (o.r && o.r.share < .25));
+    const low = v.some(o => (o.a !== null && o.a < GOOD) || (o.r && o.r.share < .5));
+    const gap = x.id === 'E' ? v.every(o => o.a !== null) && Math.abs(v[0].a-v[1].a) >= 1
+      : PAIRS.filter(q => q[0] === x.id).some(q => ['p1','p2'].some(p => { const r = pair(p,q,14); return r && Math.abs(r.self-r.felt) >= .25; }));
+    const [dot, text] = red ? ['🔴','etwas ändern'] : low || gap ? ['🟡', gap ? 'darüber sprechen' : 'beobachten'] : ['🟢','so weitermachen'];
+    const show = o => [o.a !== null ? num(o.a) : '', o.r ? pct(o.r) + ' Ja' : ''].filter(Boolean).join(' / ');
+    return `<p class="text-sm">${dot} <b>${x.t}</b>: ${show(v[0])} und ${show(v[1])} – ${text}</p>`;
   }).join('');
-  return card(`<h2 class="font-bold">🚦 Ab wann handeln?</h2>${rows}<p class="text-sm">Schnitt der letzten 14 Tage. 🟢 beide ab 3,5. 🟡 einer unter 3,5, oder ab 1,0 Abstand zwischen „gegeben“ und „angekommen“ (bei Unser Erleben zwischen euch). 🔴 einer unter 2,5.</p><p class="text-sm">Bleibt ein Bereich 4 Wochen rot, holt euch Unterstützung, zum Beispiel bei einer Paarberatung.</p><p class="text-sm font-semibold text-rose-700">Unabhängig von Zahlen sofort Hilfe holen bei Gewalt, Drohungen oder Angst voreinander.</p><p class="text-xs text-slate-500">Diese Grenzen sind Faustregeln und nicht wissenschaftlich geprüft. Ein geprüfter Vergleich ist der Fragebogen CSI-4 (Funk und Rogge 2007): Dort gelten in der englischen Fassung weniger als 13,5 von 21 Punkten als deutliche Unzufriedenheit.</p>`);
+  return card(`<h2 class="font-bold">🚦 Ab wann handeln?</h2>${rows}<p class="text-sm">Letzte 14 Tage.<br>🟢 Skala ab 3,5 und Ja ab 50 %.<br>🟡 Skala unter 3,5, Ja unter 50 % oder ihr seht es deutlich verschieden.<br>🔴 Skala unter 2,5 oder Ja unter 25 %.</p><p class="text-sm">Bleibt ein Bereich 4 Wochen rot, holt euch Unterstützung, zum Beispiel bei einer Paarberatung.</p><p class="text-sm font-semibold text-rose-700">Unabhängig von Zahlen sofort Hilfe holen bei Gewalt, Drohungen oder Angst voreinander.</p><p class="text-xs text-slate-500">Diese Grenzen sind Faustregeln und nicht wissenschaftlich geprüft. Ein geprüfter Vergleich ist der Fragebogen CSI-4 (Funk und Rogge 2007): Dort gelten in der englischen Fassung weniger als 13,5 von 21 Punkten als deutliche Unzufriedenheit.</p>`);
 }
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
   return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
-    <p class="text-xs text-slate-500">1 = gar nicht, 5 = voll. „–“ = heute keine Gelegenheit.</p>`)
+    <p class="text-xs text-slate-500">Ja/Nein: ist es heute passiert? Skala: 1 = gar nicht, 5 = voll. „–“ = keine Gelegenheit.</p>`)
   + (() => {
     const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
-      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
+      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}</p><div class="flex gap-1">${(YN.has(k) ? ['J','N',0] : [1,2,3,4,5,0]).map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n === 'J' ? 'Ja' : n === 'N' ? 'Nein' : n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
     return noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
       + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '') + training();
   })();
@@ -387,7 +404,7 @@ function chart() {
   let at = mineV.findLastIndex(v => v !== null); if (at < 0) at = 0;
   pts = { days, X, Y, at };
   const short = d => d.slice(8) + '.' + d.slice(5,7) + '.';
-  return card(`<select id="pick" class="w-full border rounded-lg p-2"><option value="all">Mein Beitrag (Tagesfragen)</option><option value="week" ${pick==='week'?'selected':''}>Wochenfragen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
+  return card(`<select id="pick" class="w-full border rounded-lg p-2"><option value="all">Mein Beitrag, Skalenfragen</option><option value="week" ${pick==='week'?'selected':''}>Wochenfragen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
     <div><p class="text-sm text-slate-500">${esc(name(me))}</p><p class="text-4xl font-bold">${num(mean(mineV))}</p><p class="text-sm font-semibold" style="color:${color}">${have.length > 1 ? (diff >= 0 ? '▲ +' : '▼ ') + num(diff) + ' Trend im Zeitraum' : 'Trend ab zwei Einträgen'}</p></div>
     <svg id="plot" viewBox="0 0 340 180" class="w-full" style="touch-action:pan-y">
       ${have.length ? `<line x1="0" x2="340" y1="${Y(mean(mineV))}" y2="${Y(mean(mineV))}" stroke="#94a3b8" stroke-dasharray="2 5"/>` : ''}
@@ -403,7 +420,7 @@ function chart() {
 function dayInfo(d) {
   const rows = P.flatMap(x => x.q.map((q,i) => ({ q, v: val(d,me,key(x,i)), k: key(x,i) }))).filter(r => r.v > 0 && !SEEN.has(r.k)).sort((a,b) => b.v - a.v);
   const list = (t,c,a) => a.length ? `<p class="text-sm font-semibold ${c}">${t}</p><ul class="list-disc pl-4 text-sm">${a.map(r => `<li>${r.q} (${r.v})</li>`).join('')}</ul>` : '';
-  return `<div class="bg-slate-50 rounded-xl p-3 space-y-1"><p class="font-bold">${d.split('-').reverse().join('.')}</p><p class="text-sm">${esc(name(me))} ${num(value(d,me))} · ${esc(name(other()))} ${num(value(d,other()))}</p>${list('Lief gut','text-emerald-700',rows.filter(r => r.v >= 4).slice(0,3))}${list('War schwer','text-rose-700',rows.filter(r => r.v <= 2).slice(-3))}${rows.length ? '' : '<p class="text-sm text-slate-500">Keine Einträge an diesem Tag.</p>'}</div>`;
+  return `<div class="bg-slate-50 rounded-xl p-3 space-y-1"><p class="font-bold">${d.split('-').reverse().join('.')}</p><p class="text-sm">${esc(name(me))} ${num(value(d,me))} · ${esc(name(other()))} ${num(value(d,other()))}</p>${list('Lief gut','text-emerald-700',rows.filter(r => r.v >= 4).slice(0,3))}${list('War schwer','text-rose-700',rows.filter(r => r.v <= 2).slice(-3))}${ACTS.some(a => val(d,me,a[0]) === 'J') ? `<p class="text-sm font-semibold text-teal-700">Passiert: ${ACTS.filter(a => val(d,me,a[0]) === 'J').map(a => a[1]).join(', ')}</p>` : ''}${rows.length ? '' : '<p class="text-sm text-slate-500">Keine Skalenwerte an diesem Tag.</p>'}</div>`;
 }
 function scrub(e) {
   const svg = e.target.closest?.('#plot'); if (!svg || !pts) return;
@@ -481,8 +498,8 @@ function questions() {
     + card(`<h2 class="font-bold">Stärken und Baustellen</h2><p class="text-sm font-semibold text-emerald-700">Eure drei Stärken</p><ul class="list-disc pl-4 text-sm">${strong.slice(0,3).map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul><p class="text-sm font-semibold text-rose-700">Hier könnt ihr wachsen</p><ul class="list-disc pl-4 text-sm">${strong.slice(-3).reverse().map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul>`);
 }
 function weekdays() {
-  const v = [1,2,3,4,5,6,0].map(w => mean(last28().filter(d => new Date(d+'T12:00').getDay() === w).flatMap(d => [avg(d,'p1','all'), avg(d,'p2','all')])));
-  return card(`<h2 class="font-bold">Wochentage</h2><div class="flex items-end gap-1 h-32">${v.map((n,i) => `<div class="flex-1 text-center text-xs"><div>${num(n)}</div><div class="bg-teal-600 rounded-t" style="height:${n === null ? 0 : n*18}px"></div>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</div>`).join('')}</div><p class="text-xs text-slate-500">Bei nur 4 Werten je Tag sind das Hinweise, keine Beweise.</p>`);
+  const v = [1,2,3,4,5,6,0].map(w => mean(last28().filter(d => new Date(d+'T12:00').getDay() === w).flatMap(d => [avg(d,'p1','E'), avg(d,'p2','E')])));
+  return card(`<h2 class="font-bold">Unser Erleben nach Wochentagen</h2><div class="flex items-end gap-1 h-32">${v.map((n,i) => `<div class="flex-1 text-center text-xs"><div>${num(n)}</div><div class="bg-teal-600 rounded-t" style="height:${n === null ? 0 : n*18}px"></div>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</div>`).join('')}</div><p class="text-xs text-slate-500">Bei nur 4 Werten je Tag sind das Hinweise, keine Beweise.</p>`);
 }
 const HELP = {
  K4:'Frag: „Was war heute gut, was war anstrengend?“ und frag einmal nach.', C5:'Nimm ungefragt einen kleinen Handgriff ab.', D5:'Ein Satz genügt: „Danke, dass du heute …“', E6:'Denk auf dem Heimweg an eine Sache, auf die du dich bei deinem Partner freust.', F5:'Begrüßt euch mit einer Umarmung, bevor etwas anderes passiert.', H10:'Nenne morgens eine Sache, auf die du dich heute freust.',
@@ -521,27 +538,34 @@ function weekTask() {
   return card(`<h2 class="font-bold">📌 Wochenanalyse vom ${de(w)}</h2><p class="text-sm">Eine Aufgabe pro Person für die nächsten 7 Tage.</p>` + ['p1','p2'].map(p => {
     const done = P.some(x => x.q.some((_,i) => !DAILY.has(key(x,i)) && val(w,p,key(x,i)) !== undefined));
     if (!done) return `<p class="text-sm"><b>${esc(name(p))}:</b> erscheint, sobald die Wochenfragen vom ${de(w)} ausgefüllt sind.</p>`;
-    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = SEEN.has(k) || x.id === 'E' ? [] : days.map(d => val(d,p,k)).filter(z => z > 0); return v.length ? { k, q, area:x.t, a:mean(v) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
+    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i); if (SEEN.has(k) || x.id === 'E') return null;
+      const v = days.map(d => val(d,p,k));
+      if (YN.has(k)) { const t = v.filter(z => z === 'J' || z === 'N'), y = t.filter(z => z === 'J').length; return t.length >= 3 ? { k, q, area:x.t, a:1+4*y/t.length, label:`an ${y} von ${t.length} Tagen` } : null; }
+      const n = v.filter(z => z > 0); return n.length ? { k, q, area:x.t, a:mean(n), label:num(mean(n)) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
     if (!sc.length) return '';
     const good = sc.at(-1);
-    return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Gut lief: „${good.q}“ (${num(good.a)})</p>` + tipLine(sc[0], 'Deine Aufgabe · zuletzt ' + num(sc[0].a));
+    return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Gut lief: „${good.q}“ (${good.label})</p>` + tipLine(sc[0], 'Deine Aufgabe · zuletzt ' + sc[0].label);
   }).join(''));
 }
 const openSet = new Set();
 document.addEventListener('toggle', e => { const id = e.target.dataset?.f; if (id) e.target.open ? openSet.add(id) : openSet.delete(id); }, true);
 function perception() {
   const rows = ['p1','p2'].map(p => { const o = p === 'p1' ? 'p2' : 'p1';
-    const own = mean(last28().map(d => avg(d,p,'all'))), ex = mean(last28().map(d => avg(d,p,'E')));
-    const felt = mean(last28().flatMap(d => [...SEEN].map(k => { const n = val(d,o,k); return n > 0 ? n : null; })));
-    return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Mein Beitrag: <b>${num(own)}</b><br>Bei ${esc(name(o))} angekommen: <b>${num(felt)}</b><br>Unser Erleben: <b>${num(ex)}</b></p>`; }).join('');
+    const acts = rate(p, PAIRS.map(q => q[1]), 28), felt = rate(o, PAIRS.map(q => q[2]), 28);
+    return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Mein Beitrag: <b>${pct(acts)} Ja</b> · Skala <b>${num(mean(last28().map(d => avg(d,p,'all'))))}</b><br>Bei ${esc(name(o))} angekommen: <b>${pct(felt)} Ja</b><br>Unser Erleben: <b>${num(mean(last28().map(d => avg(d,p,'E'))))}</b></p>`; }).join('');
   const pairs = PAIRS.map(q => `<p class="text-sm font-semibold">${q[3]}</p>` + ['p1','p2'].map(p => { const r = pair(p,q), o = p === 'p1' ? 'p2' : 'p1';
-    return `<p class="text-sm">${r ? (Math.abs(r.self-r.felt) >= 1 ? '↔️ ' : '✓ ') : '⚪ '}${esc(name(p))} sagt ${r ? num(r.self) : '–'}, ${esc(name(o))} erlebt ${r ? num(r.felt) : '–'}</p>`; }).join('')).join('');
-  return card(`<h2 class="font-bold">Drei Blickwinkel</h2>${rows}`) + card(`<h2 class="font-bold">Gegeben und angekommen</h2><p class="text-xs text-slate-500">Gleiche Handlung, zwei Sichtweisen. Nur Tage, an denen beide geantwortet haben, mindestens 3. ↔️ heißt ab 1,0 Abstand: fragt nach einem Beispiel.</p>${pairs}`);
+    return r ? `<p class="text-sm">${Math.abs(r.self-r.felt) >= .25 ? '↔️' : '✓'} ${esc(name(p))} sagt an ${r.yesSelf}, ${esc(name(o))} erlebt an ${r.yesFelt} von ${r.n} Tagen</p>` : `<p class="text-sm text-slate-500">⚪ ${esc(name(p))}: noch keine 3 gemeinsamen Tage</p>`; }).join('')).join('');
+  return card(`<h2 class="font-bold">Drei Blickwinkel</h2>${rows}`) + card(`<h2 class="font-bold">Gegeben und angekommen</h2><p class="text-xs text-slate-500">Gleiche Handlung, zwei Sichtweisen. ↔️ heißt: mindestens 25 Prozentpunkte Abstand. Fragt nach einem Beispiel.</p>${pairs}`);
+}
+const ACTS = [['A4','Liebevolle Geste'],['C5','Alltag erleichtert'],['D0','Wertschätzung gezeigt'],['F4','Zeit für uns'],['H0','Mir etwas Gutes getan'],['H7','Pausen gemacht']];
+function actsCard() {
+  return card(`<h2 class="font-bold">Taten der letzten 7 Tage</h2>` + ACTS.map(([k,l]) => `<p class="text-sm font-semibold">${l}</p>` + ['p1','p2'].map(p => { const r = rate(p,[k],7);
+    return `<div class="flex items-center gap-2 text-xs"><span class="w-20 truncate">${esc(name(p))}</span><div class="flex-1 h-2 rounded bg-slate-100"><div class="h-2 rounded" style="width:${r ? r.share*100 : 0}%;background:${COL[p]}"></div></div><span>${r ? r.yes+'/'+r.total : '–'}</span></div>`; }).join('')).join(''));
 }
 function statsView() {
   const count = p => last28().filter(d => Object.keys(data.days?.[d]?.[p] || {}).length).length;
   if (count('p1') < 5 || count('p2') < 5) return card(`<h2 class="font-bold">Eure Auswertung wächst noch</h2><p class="text-sm">Sie erscheint, sobald ihr beide an 5 Tagen geantwortet habt.</p>${['p1','p2'].map(p => `<p class="text-sm"><b>${esc(name(p))}:</b> ${Math.min(count(p),5)} von 5 Tagen</p>`).join('')}`);
-  return weekTask() + ampel() + perception() + overview() + radar() + heat() + questions() + weekdays()
+  return weekTask() + ampel() + perception() + actsCard() + radar() + heat() + questions() + weekdays()
     + `<details data-f="tips" ${openSet.has('tips') ? 'open' : ''}><summary class="bg-white rounded-2xl p-4 font-bold shadow">Alle Tipps im Detail ▾</summary><div class="space-y-4 mt-4">${tipsDetail()}</div></details>`;
 }
 function tipsDetail() {
@@ -577,7 +601,7 @@ document.addEventListener('click', e => {
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
   else if (d.view) view = d.view;
   else if (d.k) {
-    const first = val(date,me,d.k) === undefined, v = Number(d.v);
+    const first = val(date,me,d.k) === undefined, v = d.v === 'J' || d.v === 'N' ? d.v : Number(d.v);
     ((( data.days ||= {})[date] ||= {})[me] ||= {})[d.k] = v;
     save({ days:{ [date]:{ [me]:{ [d.k]: v } } } });
     document.activeElement.blur(); render();
@@ -601,6 +625,12 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 200));
 
+let lastDay = today();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || today() === lastDay) return;
+  if (date === lastDay) date = today();
+  lastDay = today(); render();
+});
 $('go').onclick = () => signInWithEmailAndPassword(auth, $('mail').value.trim(), $('pw').value).catch(e => $('msg').textContent = 'Fehler: ' + e.code);
 let started = false;
 onAuthStateChanged(auth, user => {
