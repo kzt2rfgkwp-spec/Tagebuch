@@ -39,7 +39,7 @@ button[data-k]{border-radius:999px}
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V7</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V8</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -63,13 +63,12 @@ const auth = getAuth(app);
 const ref = doc(initializeFirestore(app, { localCache: persistentLocalCache() }), 'paar', 'daten');
 
 const P = [
- { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich nicht spüren lassen, dass ich genervt bin.'] },
- { id:'B', t:'Verantwortung', q:['Ich habe eine Haushalts- oder Familienaufgabe ganz übernommen (z. B. Einkauf: planen, besorgen, einräumen).','Ich habe Anstehendes selbst bemerkt, ohne Aufforderung.','Ich habe bei der Organisation (Termine, Vorräte, Kind) mitgedacht.','Ich habe nicht aufgerechnet, wer mehr macht („Ich habe doch schon …“).'] },
- { id:'C', t:'Unterstützung', q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.'] },
- { id:'D', t:'Wertschätzung & Reparatur', q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.'] },
- { id:'E', t:'Gesamtbild', q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.'] },
- { id:'F', t:'Nähe & Elternteam', k:['F0','F1','F3','G0','G1','G2'], q:['Wir hatten liebevolle körperliche Nähe.','Ich habe mich dafür interessiert, was dich innerlich beschäftigt.','Ich habe mit dir gelacht oder etwas Schönes geteilt.','Ich habe dich als Elternteil unterstützt.','Ich habe dein Vorgehen mit unserem Kind nicht vor anderen kritisiert.','Ich habe mich mit dir beim Kind gut abgestimmt.'] },
- { id:'H', t:'Meine Entwicklung', k:['H0','H1','H2','H3','H6','H7','H8'], q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.','Ich habe heute kleine Pausen gemacht.','Ich war heute achtsam (bewusst riechen, schmecken, fühlen, hören).'] }
+ { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n','K3'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich nicht spüren lassen, dass ich genervt bin.','Ich habe Schwieriges zu einem passenden Zeitpunkt angesprochen.'] },
+ { id:'C', t:'Unterstützung', k:['C0','C1','C2','C3','C4'], q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.','Ich habe dir Mut gemacht oder mich mit dir gefreut.'] },
+ { id:'D', t:'Wertschätzung & Reparatur', k:['D0','D1','D2','D3','D4'], q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.','Ich habe dein Entgegenkommen oder deine Entschuldigung angenommen.'] },
+ { id:'E', t:'Gesamtbild', k:['E0','E1','E2','E3','E4','E5'], q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.','Ich habe mich auf unsere gemeinsame Zukunft gefreut.'] },
+ { id:'F', t:'Nähe & Elternteam', k:['F0','F1','F3','G0','G1','G2','F4'], q:['Wir hatten liebevolle körperliche Nähe.','Ich habe mich dafür interessiert, was dich innerlich beschäftigt.','Ich habe mit dir gelacht oder etwas Schönes geteilt.','Ich habe dich als Elternteil unterstützt.','Ich habe dein Vorgehen mit unserem Kind nicht vor anderen kritisiert.','Ich habe mich mit dir beim Kind gut abgestimmt.','Ich habe bewusst Zeit nur für uns geschaffen.'] },
+ { id:'H', t:'Meine Entwicklung', k:['H0','H1','H2','H3','H6','H7','H8','H9'], q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.','Ich habe heute kleine Pausen gemacht.','Ich war heute achtsam (bewusst riechen, schmecken, fühlen, hören).','Ich habe gut für meinen Körper gesorgt (Schlaf, Essen, Bewegung).'] }
 ];
 const iso = d => new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const key = (x,i) => x.k?.[i] ?? x.id+i;
@@ -80,11 +79,11 @@ const val = (day,p,k) => { const o = data.days?.[day]?.[p] || {}; return o[k] ??
 const UIDS = ['X3FGk4vGzlU84vABs9GNBEsTAdr2','FVQsOTwoxjcCdyN8JFhX2vcnLTh2'];
 const REVEAL = new Date('2027-01-30T00:00:00Z');
 const REF = [
- ['Nähe & Kennenlernen (angelehnt an Gottman und die Aron-Studie zu Nähe)', ['Woran hast du zuletzt gemerkt, dass ich dir wirklich zugewandt bin?','Was beschäftigt dich zurzeit, wonach ich zu selten frage?','Wie sieht für dich ein rundum guter Tag aus?','Für welchen Moment mit mir bist du besonders dankbar?','Was wolltest du mir schon länger sagen?']],
- ['Bindung (angelehnt an Sue Johnson)', ['Wann fühlst du dich mit mir sicher, und wann allein?','Was brauchst du von mir, wenn du dich zurückziehst oder laut wirst?']],
- ['Stress & Alltag (angelehnt an Bodenmann und Rodsky)', ['Was hilft dir, wenn es dir schlecht geht, und was gar nicht?','Welcher Stress von außen landet bei uns?','Welche unsichtbare Aufgabe könnte ich ganz übernehmen?']],
- ['Streit & Versöhnung (angelehnt an Gottman)', ['Welches Thema kehrt bei uns wieder, und welcher Wunsch steckt für dich dahinter?','Was macht eine Entschuldigung von mir für dich glaubwürdig?']],
- ['Zukunft & Familie', ['Wofür soll unsere Familie in drei Jahren stehen?','Was aus deiner Kindheit willst du weitergeben, und was nicht?','Welchen eigenen Traum soll ich besser unterstützen?']]
+ ['Nähe', ['Woran hast du zuletzt gemerkt, dass {P} dir wirklich zugewandt ist?','Was beschäftigt dich zurzeit, wonach {P} selten fragt?','Wie sieht für dich ein rundum guter Tag mit {P} aus?','Für welchen Moment mit {P} bist du besonders dankbar?','Was wolltest du {P} schon länger sagen?']],
+ ['Sicherheit', ['Wann fühlst du dich mit {P} sicher, und wann allein?','Was brauchst du von {P}, wenn du dich zurückziehst oder laut wirst?']],
+ ['Stress', ['Was soll {P} tun, wenn es dir schlecht geht, und was besser nicht?','Welcher Stress von außen landet gerade bei euch?']],
+ ['Streit und Versöhnung', ['Welches Streitthema kehrt wieder, und was wünschst du dir dabei eigentlich?','Wann wirkt eine Entschuldigung von {P} auf dich ehrlich?']],
+ ['Zukunft', ['Wofür soll eure Familie in drei Jahren stehen?','Was aus deiner Kindheit willst du weitergeben, und was nicht?','Bei welchem eigenen Traum wünschst du dir Unterstützung von {P}?']]
 ];
 let mine = null, theirs = null, myRef = null, refErr = '';
 const TIPS = `Sag heute eine Sache, die du an deinem Partner schätzt, und nenne ein Beispiel.
@@ -118,6 +117,37 @@ Bring dem anderen unaufgefordert eine Kleinigkeit mit.
 Nenne abends drei Dinge, die heute gut waren.
 Sag Nein zu einer Erwartung, die dir nicht guttut.
 Schaut gemeinsam zurück: Was hat uns in diesen Wochen gutgetan?`.split('\n');
+const DEEP = `Wann hast du dich zuletzt wirklich gesehen gefühlt?
+Welche Angst sprichst du selten aus?
+Was würdest du tun, wenn du nicht scheitern könntest?
+Welche Berührung tut dir am besten, und wann?
+Wofür möchtest du in zehn Jahren dankbar sein?
+Was hast du von deinen Eltern über Liebe gelernt, und stimmt es noch?
+Wann fühlst du dich besonders anziehend?
+Worauf bist du still stolz?
+Was brauchst du, um nach einem vollen Tag bei mir anzukommen?
+Welcher gemeinsame Moment voller Leidenschaft ist dir in schöner Erinnerung?
+Wo sagst du Ja, obwohl du Nein meinst?
+Was macht für dich ein Zuhause aus?
+Was bringt dich in Stimmung für Nähe, und was nimmt sie dir?
+Welche Seite von dir kommt gerade zu kurz?
+Was soll unser Kind über eine Partnerschaft bei uns lernen?
+Gibt es etwas Zärtliches, das du dir öfter wünschst?
+Wofür hast du dich noch nicht entschuldigt?
+Welche Entscheidung schiebst du vor dir her?
+Wie möchtest du verführt werden?
+Wann warst du zuletzt ganz im Augenblick?
+Was verbindet uns, wenn der Alltag wegfällt?
+Welchen Wunsch für unser Liebesleben würdest du gern in Ruhe besprechen?
+Welche Überzeugung hast du in den letzten Jahren geändert?
+Was möchtest du an mir nie als selbstverständlich nehmen?
+Wann ist Nähe für dich auch ohne Sex erfüllend?
+Was gibt dir Kraft, wenn alles zu viel ist?
+Welches Abenteuer möchtest du mit mir erleben?
+Was genießt du an unserer Intimität besonders?
+Wie willst du mit mir alt werden?
+Was würdest du deinem früheren Ich über die Liebe sagen?
+Was hat sich in diesen Wochen zwischen uns verändert?`.split('\n');
 const today = () => iso(new Date());
 const shift = (d,n) => new Date(Date.parse(d) + n*864e5).toISOString().slice(0,10);
 let calDay = localStorage.getItem('torn') === today() ? today() : shift(today(),-1);
@@ -127,7 +157,8 @@ function calView() {
     <div class="bg-rose-600 text-white py-3 font-bold border-b-4 border-dashed border-white">${d.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</div>
     <p class="text-slate-500 pt-4">${d.toLocaleDateString('de-DE',{weekday:'long'})}</p>
     <p class="font-bold leading-none" style="font-size:6rem">${d.getDate()}</p>
-    <p class="text-lg p-6">${TIPS[i]}</p></div>
+    <p class="text-lg px-6 pt-5">${TIPS[i]}</p>
+    <div class="m-4 rounded-xl bg-indigo-50 p-4"><p class="text-xs font-semibold text-indigo-700">Frage zum Nachsinnen</p><p>${DEEP[i]}</p></div></div>
     <div class="flex gap-2">${btn(false,'data-cal="back"','‹ Zurückblättern')}${calDay < today() ? btn(true,'data-cal="tear"','Blatt abreißen ✂️','bg-rose-600') : ''}</div>`;
 }
 function startView() {
@@ -135,9 +166,9 @@ function startView() {
 }
 function reflectView() {
   if (!mine) return card(`<p class="text-sm">${refErr ? 'Speichern noch nicht möglich: In Firebase fehlen die neuen Regeln (' + refErr + '). Veröffentliche sie und öffne die App neu.' : 'Wird geladen …'}</p>`);
-  const open = new Date() >= REVEAL;
-  return card(`<h2 class="font-bold">Zum Nachdenken</h2><p class="text-sm"><b>„Du“</b> ist dein Partner, <b>„ich/mir“</b> bist du selbst. Du schreibst an ihn oder sie. Kein Tagesdruck.</p><p class="text-sm">${open ? 'Die Studie ist beendet. Ihr seht jetzt beide Antworten.' : 'Dein Partner sieht deine Antworten in der App erst ab dem 30.01.2027.'}</p>`)
-  + REF.map(([title, qs], g) => card(`<h2 class="font-bold">${title}</h2>` + qs.map((q,i) => { const k = `r${g}_${i}`; return `<label class="block text-sm">${q}<textarea data-o="${k}" rows="3" class="w-full border rounded-xl p-2 mt-1">${esc(mine[k]||'')}</textarea></label>` + (open ? `<p class="text-sm bg-indigo-50 rounded-xl p-2 whitespace-pre-wrap"><b>Antwort deines Partners:</b> ${esc(theirs?.[k] || 'noch keine')}</p>` : ''); }).join(''))).join('');
+  const open = new Date() >= REVEAL, P2 = esc(name(me === 'p1' ? 'p2' : 'p1'));
+  return card(`<h2 class="font-bold">Zum Nachdenken</h2><p class="text-sm"><b>So geht’s:</b> Jede Frage ist an <b>dich</b> gerichtet. Du antwortest über dich und ${P2}. ${P2} beantwortet auf dem eigenen Handy dieselben Fragen über sich und dich.</p><p class="text-sm">Such dir eine Frage aus, schreib ein paar Sätze, fertig. Es wird automatisch gespeichert. Später lest ihr eure Antworten gegenseitig und sprecht darüber.</p><p class="text-sm">${open ? 'Die Studie ist beendet. Ihr seht jetzt beide Antworten.' : 'Dein Partner sieht deine Antworten in der App erst ab dem 30.01.2027.'}</p>`)
+  + REF.map(([title, qs], g) => card(`<h2 class="font-bold">${title}</h2>` + qs.map((q,i) => { const k = `r${g}_${i}`; return `<label class="block text-sm">${q.replaceAll('{P}', P2)}<textarea data-o="${k}" rows="3" class="w-full border rounded-xl p-2 mt-1">${esc(mine[k]||'')}</textarea></label>` + (open ? `<p class="text-sm bg-indigo-50 rounded-xl p-2 whitespace-pre-wrap"><b>Antwort deines Partners:</b> ${esc(theirs?.[k] || 'noch keine')}</p>` : ''); }).join(''))).join('');
 }
 
 let data = {}, me = localStorage.getItem('me') || 'p1', view = 'start', date = iso(new Date()), pick = 'all', dirty = false;
@@ -148,7 +179,7 @@ const save = obj => setDoc(ref, obj, { merge:true }).catch(e => alert('Sync-Fehl
 const timers = {};
 const later = (key, obj) => { clearTimeout(timers[key]); timers[key] = setTimeout(() => save(obj), 700); };
 
-const DAILY = new Set(['A1','A2','A4','A5n','B0','B1','C0','D0','D1','E0','E1','F0','F3','H0','H7','H8']);
+const DAILY = new Set(['A1','A2','A4','A5n','C0','C4','F4','D0','D1','E0','E1','F0','F3','H0','H7','H8']);
 const isFull = d => { const n = Math.round((Date.parse(d) - Date.parse('2026-12-30')) / 864e5); return n <= 0 || n % 7 === 0; };
 let showAll = false;
 function avg(day, p, pillar, kind = 'd') {
@@ -202,8 +233,6 @@ const B = {
  A:[['John Gottman, „Die 7 Geheimnisse der glücklichen Ehe“','Auf Kontaktangebote eingehen: Wenn der andere etwas zeigt oder erzählt, kurz hinschauen und eine Rückfrage stellen.','Diese Woche jeden Tag einmal bewusst reagieren, bevor ihr weitermacht.'],
     ['Gary Chapman, „Die 5 Sprachen der Liebe“ (beliebt, aber wissenschaftlich nur schwach belegt)','Gesten kommen unterschiedlich an: Worte, Zeit, Geschenke, Hilfe, Berührung.','Jeder nennt drei Gesten, über die er sich wirklich freut. Der andere macht diese Woche zwei davon.'],
     ['Gottman: sanfter Gesprächseinstieg','Statt Vorwurf: Gefühl, Anlass, Wunsch.','„Ich bin gerade überreizt, weil es laut ist. Gib mir bitte 15 Minuten.“']],
- B:[['Eve Rodsky, „Fair Play“','Wer eine Aufgabe hat, übernimmt Merken, Planen und Erledigen komplett.','Sonntags 20 Minuten: alle Aufgaben auf Zettel, neu verteilen, für jede festlegen, wann sie als erledigt gilt.'],
-    ['Rodsky: gemeinsamer Standard','Streit entsteht oft, weil „fertig“ für beide etwas anderes heißt.','Für die zwei häufigsten Streitaufgaben den Mindeststandard aufschreiben.']],
  C:[['Guy Bodenmann, „Was Paare stark macht“','Stress von außen gemeinsam bewältigen: erst erzählen und zuhören, dann unterstützen.','Zweimal pro Woche: 10 Minuten erzählt einer vom Stress, 10 Minuten fragt der andere nach Gefühlen, dann Tausch. Keine Ratschläge vorab.'],
     ['Sue Johnson, „Halt mich fest“','Hinter Ärger oder Rückzug steckt oft die Frage: Bist du für mich da?','Sagt je einen Satz: „Wenn ich mich zurückziehe, brauche ich eigentlich …“']],
  D:[['Gottman: Reparaturversuche','Ein kleines Signal kann eine Eskalation stoppen.','Vereinbart ein Wort („Pause“). Danach mindestens 20 Minuten beruhigen und eine Uhrzeit zum Weiterreden nennen.'],
@@ -223,7 +252,7 @@ function fazit(x, a, b) {
   if (far) t.push(`<b>Ihr liegt weit auseinander.</b> ${esc(name(a > b ? 'p1' : 'p2'))} bewertet das eigene Verhalten deutlich höher als ${esc(name(a > b ? 'p2' : 'p1'))}. Da jeder sich selbst einschätzt, kann das an mehr Einsatz oder an einem strengeren Maßstab liegen. Fragt einander nach je einem Beispiel aus den letzten Tagen.`);
   if (one && !far) t.push('<b>Einer von euch liegt niedrig.</b> Fragt, was gerade im Weg steht (Schlaf, Stress, Kind, Dienst) und was der andere abnehmen kann.');
   if (!t.length) t.push(a >= 4 && b >= 4 ? '<b>Das läuft gut.</b> Sagt euch, was genau funktioniert, und behaltet es bei.' : '<b>Solide, mit Luft nach oben.</b> Wählt eine kleine Sache für die nächste Woche.');
-  const tips = (low || far || one) ? B[x.id] : B[x.id].slice(0,1);
+  const tips = B[x.id];
   const color = (low || far) ? 'bg-amber-50 border-amber-200' : 'bg-slate-50';
   return `<div class="${color} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${tips.map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
 }
@@ -241,11 +270,11 @@ function overview() {
   }).join('')}</div>`);
 }
 function radar() {
-  const ax = P.filter(x => x.id !== 'E'), N = ax.length, lab = ['Kommunikation','Verantwortung','Unterstützung','Reparatur','Nähe/Eltern','Ich'];
+  const ax = P.filter(x => x.id !== 'E'), N = ax.length, lab = ['Kommunikation','Unterstützung','Reparatur','Nähe/Eltern','Ich'];
   const ang = i => -Math.PI/2 + i*2*Math.PI/N, pt = (i,v) => [170 + v*18*Math.cos(ang(i)), 125 + v*18*Math.sin(ang(i))];
   let h = [1,2,3,4,5].map(v => `<polygon points="${ax.map((_,i) => pt(i,v)).join(' ')}" fill="none" stroke="#e2e8f0"/>`).join('');
   ax.forEach((_,i) => { const [x,y] = pt(i,5.8), c = Math.cos(ang(i)); h += `<text x="${x}" y="${y+4}" font-size="11" text-anchor="${c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'}">${lab[i]}</text>`; });
-  ['p1','p2'].forEach(p => { const v = ax.map(x => mean(last28().map(d => avg(d,p,x.id))));
+  ['p1','p2'].forEach(p => { const v = ax.map(x => mean(['d','w'].map(k => mean(last28().map(d => avg(d,p,x.id,k))))));
     if (v.some(n => n !== null)) h += `<polygon points="${v.map((n,i) => pt(i,n||0))}" fill="${COL[p]}" fill-opacity=".18" stroke="${COL[p]}" stroke-width="2"/>`; });
   return card(`<h2 class="font-bold">Radar (4 Wochen)</h2><svg viewBox="0 0 340 250" class="w-full">${h}</svg>${legend()}`);
 }
@@ -272,9 +301,38 @@ function weekdays() {
   const v = [1,2,3,4,5,6,0].map(w => mean(last28().filter(d => new Date(d+'T12:00').getDay() === w).flatMap(d => [avg(d,'p1','all'), avg(d,'p2','all')])));
   return card(`<h2 class="font-bold">Wochentage</h2><div class="flex items-end gap-1 h-32">${v.map((n,i) => `<div class="flex-1 text-center text-xs"><div>${num(n)}</div><div class="bg-teal-600 rounded-t" style="height:${n === null ? 0 : n*18}px"></div>${['Mo','Di','Mi','Do','Fr','Sa','So'][i]}</div>`).join('')}</div><p class="text-xs text-slate-500">Bei nur 4 Werten je Tag sind das Hinweise, keine Beweise.</p>`);
 }
+const HELP = {
+ A0:'Antworte heute auf jedes „Schau mal“ mit Blickkontakt und einer Rückfrage.', A1:'Legt für 10 Minuten beide Handys weg. Lass ausreden und fasse dann in einem Satz zusammen.', K1:'Frage „Habe ich richtig verstanden, dass …?“, bevor du antwortest.', K2:'Forme einen Vorwurf um: „Ich bin erschöpft und wünsche mir …“', K3:'Fragt vorher: „Passt es gerade?“ Nicht zwischen Tür und Angel oder spät nachts.', A2:'Streiche „immer“ und „nie“. Nenne eine konkrete Situation.', A4:'Verknüpfe eine Geste mit einem festen Moment, etwa dem Heimkommen.', A5n:'Sag früh: „Ich bin gereizt, es liegt nicht an dir. Ich brauche 15 Minuten.“',
+ C0:'Frage zuerst: „Zuhören, trösten oder lösen?“', C1:'Biete ein konkretes Zeitfenster an: „Samstag von 10 bis 12 gehört dir.“', C2:'Sprich bei 7 von 10 auf der Stresskurve, nicht erst bei 10.', C3:'Frag nach einem Projekt oder Hobby und hake zwei Tage später nach.', C4:'Reagiere auf gute Nachrichten mit Freude und Nachfragen: „Erzähl, wie war das?“',
+ D0:'Lobe Verhalten statt Eigenschaft: „Danke, dass du nachts aufgestanden bist.“', D1:'Geh innerhalb eines Tages zu: „Das vorhin tat mir leid. Können wir neu starten?“', D2:'Nenne deinen Anteil in einem Satz, ohne „aber“.', D3:'Vereinbart das Wort „Pause“ und direkt eine Uhrzeit zum Weiterreden.', D4:'Ein „Danke, dass du kommst“ reicht. Klären könnt ihr danach.',
+ E0:'Sag, was dir heute geholfen hätte. Gedankenlesen klappt selten.', E1:'Fragt: „Was hätte den Tag um einen Punkt besser gemacht?“', E2:'Plant 20 Sekunden Umarmung und eine Frage zum Inneren ein.', E3:'Zwei Minuten morgens: Wer braucht heute was?', E4:'Erzähle etwas Unfertiges und bitte darum, erst nur zuzuhören.', E5:'Plant etwas, worauf ihr euch beide freut, mit festem Datum.',
+ F0:'Kuss zum Abschied und zur Begrüßung, ganz ohne Erwartung auf mehr.', F1:'Frag: „Was geht dir gerade durch den Kopf?“ und bleib dran.', F3:'Teilt abends einen lustigen oder schönen Moment.', F4:'Tragt eine Stunde pro Woche wie einen Termin ein.', G0:'Übernimm den anstrengendsten Moment des Tages, ohne zu kommentieren.', G1:'Kritik am Umgang mit dem Kind nur unter vier Augen und später.', G2:'Klärt sonntags Betreuung, Schlaf und Termine der Woche.',
+ H0:'Plane morgens eine kleine Freude von 10 Minuten.', H1:'Frag vor einem Ja: „Will ich das, oder soll ich nur?“', H2:'Schreib drei Werte auf und wähle heute eine passende Handlung.', H3:'Halte zweimal täglich inne: Was brauche ich? Sag es in einem Satz.', H6:'Sichere dir zwei feste Erholungszeiten pro Woche und sprich sie ab.', H7:'Stell einen Wecker: alle 90 Minuten zwei Minuten aufstehen und atmen.', H8:'Benenne 5 Dinge, die du siehst, 4, die du fühlst, 3, die du hörst.', H9:'Ändere nur eines: 30 Minuten früher ins Bett oder 15 Minuten gehen.'
+};
+function scores(p) {
+  return P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = last28().map(d => val(d,p,k)).filter(n => n > 0); return v.length ? { k, q, area:x.t, a:mean(v), days:v.length } : null; }).filter(Boolean));
+}
+const tipLine = (r, extra) => `<div class="border rounded-xl p-3"><p class="text-xs text-slate-500">${r.area} · ${extra}</p><p class="text-sm font-semibold">${r.q}</p><p class="text-sm">👉 ${HELP[r.k] || ''}</p></div>`;
+function plan() {
+  const sc = { p1:scores('p1'), p2:scores('p2') };
+  if (!sc.p1.length && !sc.p2.length) return card('<h2 class="font-bold">Fazit</h2><p class="text-sm">Füllt den ersten Fragebogen aus, dann erscheinen hier eure Empfehlungen.</p>');
+  const overall = p => mean(sc[p].map(r => r.a));
+  const areas = P.map(x => ({ t:x.t, a:mean(['p1','p2'].flatMap(p => sc[p].filter(r => r.area === x.t).map(r => r.a))) })).filter(x => x.a !== null).sort((a,b) => b.a - a.a);
+  const word = a => a >= 4 ? 'stark' : a >= 3 ? 'solide mit Luft nach oben' : a >= 2 ? 'angespannt' : 'deutlich belastet';
+  let h = card(`<h2 class="font-bold">Euer Gesamtfazit</h2>${['p1','p2'].map(p => `<p class="text-sm">${esc(name(p))}: <b>${num(overall(p))}</b>${sc[p].length ? ' – ' + word(overall(p)) : ' – noch keine Einträge'}</p>`).join('')}<p class="text-sm">Größte Stärke: <b>${areas[0].t}</b> (${num(areas[0].a)}). Wichtigste Baustelle: <b>${areas.at(-1).t}</b> (${num(areas.at(-1).a)}).</p><p class="text-xs text-slate-500">Grundlage sind die letzten 4 Wochen. Bei wenigen Einträgen ist das nur eine Momentaufnahme.</p>`);
+  const both = sc.p1.map(r => ({ ...r, b:sc.p2.find(o => o.k === r.k)?.a })).filter(r => r.b !== undefined);
+  const low = both.filter(r => r.a < 3 && r.b < 3), gap = both.filter(r => Math.abs(r.a-r.b) >= 1).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b));
+  if (low.length) h += card(`<h2 class="font-bold">⚠️ Hier seid ihr beide niedrig</h2><p class="text-sm">Geht das gemeinsam an, ohne Schuldfrage. Wählt höchstens zwei Punkte für 14 Tage.</p>${low.map(r => tipLine(r, num(r.a)+' und '+num(r.b))).join('')}`);
+  if (gap.length) h += card(`<h2 class="font-bold">↔️ Hier liegt ihr weit auseinander</h2><p class="text-sm">Fragt einander: „Woran hast du das festgemacht?“ Erst zuhören, dann die eigene Sicht.</p>${gap.map(r => tipLine(r, `${esc(name('p1'))} ${num(r.a)}, ${esc(name('p2'))} ${num(r.b)}`)).join('')}`);
+  ['p1','p2'].forEach(p => {
+    const weak = [...sc[p]].sort((a,b) => a.a - b.a).slice(0,5), good = [...sc[p]].sort((a,b) => b.a - a.a).slice(0,2);
+    if (weak.length) h += card(`<h2 class="font-bold">🎯 Persönlicher Plan für ${esc(name(p))}</h2><p class="text-sm">Das läuft gut: ${good.map(r => '„'+r.q+'“').join(' und ')}</p><p class="text-sm">Deine fünf niedrigsten Punkte. Starte mit dem ersten:</p>${weak.map(r => tipLine(r, num(r.a)+' · '+r.days+' Einträge')).join('')}`);
+  });
+  return h;
+}
 function statsView() {
   const f = n => n.toFixed(1).replace('.', ',');
-  return overview() + radar() + heat() + questions() + weekdays() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
+  return plan() + overview() + radar() + heat() + questions() + weekdays() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
   + P.map(x => {
     const m = (p,k) => mean(last28().map(d => avg(d,p,x.id,k)));
     const [a,b] = ['p1','p2'].map(p => mean([m(p,'d'), m(p,'w')]));
