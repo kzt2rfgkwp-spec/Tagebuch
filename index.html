@@ -43,7 +43,7 @@ main[data-v=stats] section h2::before{display:none}
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V10</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V11</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -67,7 +67,7 @@ const auth = getAuth(app);
 const ref = doc(initializeFirestore(app, { localCache: persistentLocalCache() }), 'paar', 'daten');
 
 const P = [
- { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n','K3','K4'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich habe dich nicht spüren lassen, dass ich genervt bin.','Ich habe Schwieriges zu einem passenden Zeitpunkt angesprochen.','Ich habe dich nach deinem Tag gefragt und wirklich zugehört.'] },
+ { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n','K3','K4'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich blieb geduldig, auch wenn ich genervt war.','Ich habe Schwieriges zu einem passenden Zeitpunkt angesprochen.','Ich habe dich nach deinem Tag gefragt und wirklich zugehört.'] },
  { id:'C', t:'Unterstützung', k:['C0','C1','C2','C3','C4','C5'], q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.','Ich habe dir Mut gemacht oder mich mit dir gefreut.','Ich habe dir heute eine Kleinigkeit erleichtert.'] },
  { id:'D', t:'Wertschätzung & Reparatur', k:['D0','D1','D2','D3','D4','D5'], q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.','Ich habe dein Entgegenkommen oder deine Entschuldigung angenommen.','Ich habe mich heute bei dir für etwas Konkretes bedankt.'] },
  { id:'E', t:'Gesamtbild', k:['E0','E1','E2','E3','E4','E5','E6'], q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.','Ich habe mich auf unsere gemeinsame Zukunft gefreut.','Ich bin heute gern zu dir nach Hause gekommen oder habe mich auf dich gefreut.'] },
@@ -75,7 +75,12 @@ const P = [
  { id:'H', t:'Meine Entwicklung', k:['H0','H1','H2','H3','H6','H7','H8','H9','H10'], q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.','Ich habe heute kleine Pausen gemacht.','Ich war heute achtsam (bewusst riechen, schmecken, fühlen, hören).','Ich habe gut für meinen Körper gesorgt (Schlaf, Essen, Bewegung).','Ich bin heute mit Zuversicht durch den Tag gegangen.'] }
 ];
 const iso = d => new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const key = (x,i) => x.k?.[i] ?? x.id+i;
+const DROP = new Set(['K4','A1','A2','C4','D5','E6','F0','F3','H10','K3','E3','E5','F1','H3']);
+P.forEach(x => { const keep = x.q.map((q,i) => [x.k?.[i] ?? x.id+i, q]).filter(([k]) => !DROP.has(k));
+  if (x.id === 'A') keep.unshift(['AP','Du hast mir heute aufmerksam zugehört.']);
+  if (x.id === 'C') keep.unshift(['CP','Du hast mich heute unterstützt.']);
+  x.k = keep.map(a => a[0]); x.q = keep.map(a => a[1]); });
+const key = (x,i) => x.k[i];
 // gespeicherte Antworten der früheren Genervt-Frage werden umgedreht übernommen
 const val = (day,p,k) => { const o = data.days?.[day]?.[p] || {}; return o[k] ?? (k === 'A5n' && o.A5 > 0 ? 6-o.A5 : undefined); };
 
@@ -184,13 +189,14 @@ const save = obj => setDoc(ref, obj, { merge:true }).catch(e => alert('Sync-Fehl
 const timers = {};
 const later = (key, obj) => { clearTimeout(timers[key]); timers[key] = setTimeout(() => save(obj), 700); };
 
-const DAILY = new Set(['K4','C5','D5','E6','F5','H10','A1','A2','A4','A5n','C0','C4','F4','D0','D1','E0','E1','F0','F3','H0','H7','H8']);
-const isFull = d => { const n = Math.round((Date.parse(d) - Date.parse('2026-12-30')) / 864e5); return n % 7 === 0; };
+const DAILY = new Set(['AP','A4','A5n','CP','C0','C5','D0','D1','E0','E1','F4','F5','H0','H7','H8']);
+const SEEN = new Set(['AP','CP']); // Fremdsicht: getrennt ausgewertet
+const isFull = d => d === '2026-12-30' || (d > '2026-12-30' && new Date(d+'T12:00').getDay() === 0);
 let showAll = false;
 function avg(day, p, pillar, kind = 'd') {
   const v = [];
   P.filter(x => pillar === 'all' ? x.id !== 'H' : x.id === pillar).forEach(x => x.q.forEach((_, i) => {
-    const n = val(day,p,key(x,i)); if (n > 0 && DAILY.has(key(x,i)) === (kind === 'd')) v.push(n);
+    const n = val(day,p,key(x,i)); if (n > 0 && !SEEN.has(key(x,i)) && DAILY.has(key(x,i)) === (kind === 'd')) v.push(n);
   }));
   return v.length ? v.reduce((a,b) => a+b) / v.length : null;
 }
@@ -257,7 +263,7 @@ function chart() {
     <div id="info">${dayInfo(days[at])}</div>`);
 }
 function dayInfo(d) {
-  const rows = P.flatMap(x => x.q.map((q,i) => ({ q, v: val(d,me,key(x,i)) }))).filter(r => r.v > 0).sort((a,b) => b.v - a.v);
+  const rows = P.flatMap(x => x.q.map((q,i) => ({ q, v: val(d,me,key(x,i)), k: key(x,i) }))).filter(r => r.v > 0 && !SEEN.has(r.k)).sort((a,b) => b.v - a.v);
   const list = (t,c,a) => a.length ? `<p class="text-sm font-semibold ${c}">${t}</p><ul class="list-disc pl-4 text-sm">${a.map(r => `<li>${r.q} (${r.v})</li>`).join('')}</ul>` : '';
   return `<div class="bg-slate-50 rounded-xl p-3 space-y-1"><p class="font-bold">${d.split('-').reverse().join('.')}</p><p class="text-sm">${esc(name(me))} ${num(value(d,me))} · ${esc(name(other()))} ${num(value(d,other()))}</p>${list('Lief gut','text-emerald-700',rows.filter(r => r.v >= 4).slice(0,3))}${list('War schwer','text-rose-700',rows.filter(r => r.v <= 2).slice(-3))}${rows.length ? '' : '<p class="text-sm text-slate-500">Keine Einträge an diesem Tag.</p>'}</div>`;
 }
@@ -325,7 +331,7 @@ function heat() {
 }
 function questions() {
   const list = P.flatMap(x => x.q.map((q,i) => {
-    const k = key(x,i), [a,b] = ['p1','p2'].map(p => mean(last28().map(d => { const n = val(d,p,k); return n > 0 ? n : null; })));
+    const k = key(x,i); if (SEEN.has(k)) return { q, a:null, b:null }; const [a,b] = ['p1','p2'].map(p => mean(last28().map(d => { const n = val(d,p,k); return n > 0 ? n : null; })));
     return { q, a, b };
   })).filter(r => r.a !== null && r.b !== null).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b) || (x.a+x.b) - (y.a+y.b));
   if (!list.length) return '';
@@ -333,7 +339,7 @@ function questions() {
   const row = r => `<div><p class="text-xs">${r.q}</p><svg viewBox="0 0 320 24" class="w-full"><line x1="10" x2="310" y1="12" y2="12" stroke="#e2e8f0" stroke-width="2"/><line x1="${X(r.a)}" x2="${X(r.b)}" y1="12" y2="12" stroke="#f59e0b" stroke-width="5"/><circle cx="${X(r.a)}" cy="12" r="7" fill="${COL.p1}"/><circle cx="${X(r.b)}" cy="12" r="5" fill="${COL.p2}"/></svg><p class="text-xs text-slate-500">${num(r.a)} zu ${num(r.b)}</p></div>`;
   const strong = [...list].sort((x,y) => (y.a+y.b) - (x.a+x.b));
   return card(`<h2 class="font-bold">Größte Unterschiede je Frage</h2><p class="text-xs text-slate-500">Links 1, rechts 5 (rechts ist gut).</p>${list.slice(0,5).map(row).join('')}${legend()}`)
-    + card(`<h2 class="font-bold">Stärken und Baustellen</h2><p class="text-sm font-semibold text-emerald-700">Eure drei Stärken</p><ul class="list-disc pl-4 text-sm">${strong.slice(0,3).map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul><p class="text-sm font-semibold text-rose-700">Eure drei Baustellen</p><ul class="list-disc pl-4 text-sm">${strong.slice(-3).reverse().map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul>`);
+    + card(`<h2 class="font-bold">Stärken und Baustellen</h2><p class="text-sm font-semibold text-emerald-700">Eure drei Stärken</p><ul class="list-disc pl-4 text-sm">${strong.slice(0,3).map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul><p class="text-sm font-semibold text-rose-700">Hier könnt ihr wachsen</p><ul class="list-disc pl-4 text-sm">${strong.slice(-3).reverse().map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul>`);
 }
 function weekdays() {
   const v = [1,2,3,4,5,6,0].map(w => mean(last28().filter(d => new Date(d+'T12:00').getDay() === w).flatMap(d => [avg(d,'p1','all'), avg(d,'p2','all')])));
@@ -349,7 +355,7 @@ const HELP = {
  H0:'Plane morgens eine kleine Freude von 10 Minuten.', H1:'Frag vor einem Ja: „Will ich das, oder soll ich nur?“', H2:'Schreib drei Werte auf und wähle heute eine passende Handlung.', H3:'Halte zweimal täglich inne: Was brauche ich? Sag es in einem Satz.', H6:'Sichere dir zwei feste Erholungszeiten pro Woche und sprich sie ab.', H7:'Stell einen Wecker: alle 90 Minuten zwei Minuten aufstehen und atmen.', H8:'Benenne 5 Dinge, die du siehst, 4, die du fühlst, 3, die du hörst.', H9:'Ändere nur eines: 30 Minuten früher ins Bett oder 15 Minuten gehen.'
 };
 function scores(p) {
-  return P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = last28().map(d => val(d,p,k)).filter(n => n > 0); return v.length ? { k, q, area:x.t, a:mean(v), days:v.length } : null; }).filter(Boolean));
+  return P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = SEEN.has(k) ? [] : last28().map(d => val(d,p,k)).filter(n => n > 0); return v.length ? { k, q, area:x.t, a:mean(v), days:v.length } : null; }).filter(Boolean));
 }
 const tipLine = (r, extra) => `<div class="tip"><p class="text-xs font-bold uppercase text-amber-700">${r.area} · ${extra}</p><p class="font-bold">${r.q}</p><p class="todo">👉 ${HELP[r.k] || ''}</p></div>`;
 function plan() {
@@ -358,7 +364,7 @@ function plan() {
   const overall = p => mean(sc[p].map(r => r.a));
   const areas = P.map(x => ({ t:x.t, a:mean(['p1','p2'].flatMap(p => sc[p].filter(r => r.area === x.t).map(r => r.a))) })).filter(x => x.a !== null).sort((a,b) => b.a - a.a);
   const word = a => a >= 4 ? 'stark' : a >= 3 ? 'solide mit Luft nach oben' : a >= 2 ? 'angespannt' : 'deutlich belastet';
-  let h = card(`<h2 class="font-bold">Euer Gesamtfazit</h2>${['p1','p2'].map(p => `<p class="text-sm">${esc(name(p))}: <b>${num(overall(p))}</b>${sc[p].length ? ' – ' + word(overall(p)) : ' – noch keine Einträge'}</p>`).join('')}<p class="text-sm">Größte Stärke: <b>${areas[0].t}</b> (${num(areas[0].a)}). Wichtigste Baustelle: <b>${areas.at(-1).t}</b> (${num(areas.at(-1).a)}).</p><p class="text-xs text-slate-500">Grundlage sind die letzten 4 Wochen. Bei wenigen Einträgen ist das nur eine Momentaufnahme.</p>`);
+  let h = card(`<h2 class="font-bold">Euer Gesamtfazit</h2>${['p1','p2'].map(p => `<p class="text-sm">${esc(name(p))}: <b>${num(overall(p))}</b>${sc[p].length ? ' – ' + word(overall(p)) : ' – noch keine Einträge'}</p>`).join('')}<p class="text-sm">Größte Stärke: <b>${areas[0].t}</b> (${num(areas[0].a)}). Hier könnt ihr wachsen: <b>${areas.at(-1).t}</b> (${num(areas.at(-1).a)}).</p><p class="text-xs text-slate-500">Grundlage sind die letzten 4 Wochen. Bei wenigen Einträgen ist das nur eine Momentaufnahme.</p>`);
   const both = sc.p1.map(r => ({ ...r, b:sc.p2.find(o => o.k === r.k)?.a })).filter(r => r.b !== undefined);
   const low = both.filter(r => r.a < 3 && r.b < 3), gap = both.filter(r => Math.abs(r.a-r.b) >= 1).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b));
   if (low.length) h += card(`<h2 class="font-bold">⚠️ Hier seid ihr beide niedrig</h2><p class="text-sm">Geht das gemeinsam an, ohne Schuldfrage. Wählt höchstens zwei Punkte für 14 Tage.</p>${low.map(r => tipLine(r, num(r.a)+' und '+num(r.b))).join('')}`);
@@ -370,21 +376,34 @@ function plan() {
   return h;
 }
 function weekTask() {
-  const n = Math.floor((Date.parse(date) - Date.parse('2026-12-30')) / 864e5);
-  if (n < 0) return '';
-  const w = shift('2026-12-30', n - n % 7), days = [...Array(7)].map((_,i) => shift(w, i-6)), de = d => d.split('-').reverse().join('.');
+  if (date < '2026-12-30') return '';
+  let w = date; while (!isFull(w)) w = shift(w,-1);
+  const days = [...Array(7)].map((_,i) => shift(w, i-6)), de = d => d.split('-').reverse().join('.');
   return card(`<h2 class="font-bold">📌 Wochenanalyse vom ${de(w)}</h2><p class="text-sm">Eine Aufgabe pro Person für die nächsten 7 Tage.</p>` + ['p1','p2'].map(p => {
     const done = P.some(x => x.q.some((_,i) => !DAILY.has(key(x,i)) && val(w,p,key(x,i)) !== undefined));
     if (!done) return `<p class="text-sm"><b>${esc(name(p))}:</b> erscheint, sobald die Wochenfragen vom ${de(w)} ausgefüllt sind.</p>`;
-    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = days.map(d => val(d,p,k)).filter(z => z > 0); return v.length ? { k, q, area:x.t, a:mean(v) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
+    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = SEEN.has(k) ? [] : days.map(d => val(d,p,k)).filter(z => z > 0); return v.length ? { k, q, area:x.t, a:mean(v) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
     if (!sc.length) return '';
     const good = sc.at(-1);
     return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Gut lief: „${good.q}“ (${num(good.a)})</p>` + tipLine(sc[0], 'Deine Aufgabe · zuletzt ' + num(sc[0].a));
   }).join(''));
 }
+const openSet = new Set();
+document.addEventListener('toggle', e => { const id = e.target.dataset?.f; if (id) e.target.open ? openSet.add(id) : openSet.delete(id); }, true);
+function perception() {
+  return card(`<h2 class="font-bold">So kommt es an</h2>` + ['p1','p2'].map(p => { const o = p === 'p1' ? 'p2' : 'p1';
+    const m = k => mean(last28().map(d => { const n = val(d,o,k); return n > 0 ? n : null; }));
+    return `<p class="text-sm"><b>${esc(name(p))}</b> aus Sicht von ${esc(name(o))}: zugehört ${num(m('AP'))} · unterstützt ${num(m('CP'))}</p>`; }).join(''));
+}
 function statsView() {
+  const count = p => last28().filter(d => Object.keys(data.days?.[d]?.[p] || {}).length).length;
+  if (count('p1') < 5 || count('p2') < 5) return card(`<h2 class="font-bold">Eure Auswertung wächst noch</h2><p class="text-sm">Sie erscheint, sobald ihr beide an 5 Tagen geantwortet habt.</p>${['p1','p2'].map(p => `<p class="text-sm"><b>${esc(name(p))}:</b> ${Math.min(count(p),5)} von 5 Tagen</p>`).join('')}`);
+  return weekTask() + overview() + radar() + perception() + heat() + questions() + weekdays()
+    + `<details data-f="tips" ${openSet.has('tips') ? 'open' : ''}><summary class="bg-white rounded-2xl p-4 font-bold shadow">Alle Tipps im Detail ▾</summary><div class="space-y-4 mt-4">${tipsDetail()}</div></details>`;
+}
+function tipsDetail() {
   const f = n => n.toFixed(1).replace('.', ',');
-  return weekTask() + plan() + overview() + radar() + heat() + questions() + weekdays() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
+  return plan() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
   + P.map(x => {
     const m = (p,k) => mean(last28().map(d => avg(d,p,x.id,k)));
     const [a,b] = ['p1','p2'].map(p => mean([m(p,'d'), m(p,'w')]));
