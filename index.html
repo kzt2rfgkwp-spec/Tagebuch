@@ -69,7 +69,7 @@ button[data-k].text-white,button[data-k].text-white.bg-indigo-600{box-shadow:non
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V16</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V17</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -157,25 +157,25 @@ Wie willst du mit mir alt werden?
 Was würdest du deinem früheren Ich über die Liebe sagen?
 Was hat sich in diesen Wochen zwischen uns verändert?`.split('\n');
 const FACTS = `Die Behauptung „Jede zweite Ehe wird geschieden“ ist laut Statistischem Bundesamt ein Mythos.
-Nach den Werten von 2025 würde nur gut jede vierte Ehe in den ersten 25 Jahren geschieden (Destatis).
-In stabilen Paaren kommen im Streit etwa fünf positive Momente auf einen negativen (Gottman).
+Rund 3 von 4 Ehen wären nach den Werten von 2025 auch nach 25 Jahren nicht geschieden (Destatis).
+5 zu 1: So viele gute Momente kommen bei stabilen Paaren im Streit auf einen schlechten (Gottman).
 Gemeinsam Neues zu erleben kann die Zufriedenheit beleben (Aron).
 Sich über gute Nachrichten des anderen mitzufreuen stärkt die Beziehung (Gable).
 Ausgesprochene Dankbarkeit fördert das Gefühl von Verbundenheit (Algoe).
 In einem Experiment dämpfte Händchenhalten mit dem Partner die Stressreaktion im Gehirn (Coan).
-Die Harvard-Langzeitstudie zeigt: Gute Beziehungen hängen eng mit Gesundheit und Glück bis ins Alter zusammen.
-Gute soziale Beziehungen gehen mit höherer Lebenserwartung einher (Holt-Lunstad).
+Seit über 80 Jahren forscht Harvard dazu: Gute Beziehungen hängen eng mit Gesundheit und Glück im Alter zusammen.
+148 Studien: Wer gut eingebunden ist, hatte eine um 50 % höhere Überlebenschance im Beobachtungszeitraum (Holt-Lunstad).
 Wer den Partner wohlwollend sieht, ist im Schnitt zufriedener (Murray).
-Ein Streit, aus Sicht eines neutralen Dritten aufgeschrieben, half Paaren, zufrieden zu bleiben (Finkel).
+21 Minuten im Jahr: Streit aus neutraler Sicht aufschreiben half 120 Paaren, zufrieden zu bleiben (Finkel).
 Viele Paarkonflikte lösen sich nie ganz. Das ist normal, wichtig ist der Umgang damit (Gottman).
-Häufiger als einmal pro Woche Sex machte Paare in Studien im Schnitt nicht noch glücklicher (Muise).
+1-mal pro Woche reicht: Bei über 30.000 Befragten machte häufigerer Sex im Schnitt nicht noch glücklicher (Muise).
 Zärtlichkeit im Alltag hängt mit Wohlbefinden zusammen (Debrot).
 Sich verstanden und wertgeschätzt zu fühlen ist ein Kern von Nähe (Reis).
 Paare, die Stress gemeinsam bewältigen, sind im Schnitt zufriedener (Bodenmann).
 Verlässliche Treue schafft Planbarkeit. Entscheidend sind laut Forschung Ehrlichkeit und klare Absprachen.
 Nach einer Geburt sinkt die Zufriedenheit oft etwas. Das ist häufig und kein Zeichen des Scheiterns (Doss).
 Eltern, die sich gegenseitig stützen, helfen auch der Entwicklung des Kindes (Feinberg).
-Kleine Reaktionen auf „Schau mal“ zählen: Stabile Paare gehen viel öfter darauf ein (Gottman).
+Auf „Schau mal“ reagieren: Stabile Paare taten das in 86 % der Fälle, später getrennte nur in 33 % (Gottman).
 Gemeinsames Lachen geht mit größerer Beziehungsqualität einher (Kurtz und Algoe).
 Freundlichkeit mit sich selbst hilft auch dem Umgang miteinander (Neff).
 Schlechter Schlaf begünstigt Konflikte. Manchmal hilft Ausschlafen mehr als Ausdiskutieren.
@@ -254,8 +254,8 @@ function streak() {
   return n;
 }
 function noteCard() {
-  const o = other(), got = data.notes?.[date]?.[o] || data.notes?.[shift(date,-1)]?.[o];
-  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schreibt dir:</b> ${esc(got)}</p>` : '') + `<textarea data-z="1" rows="2" placeholder="Ein Dank oder ein lieber Satz …" class="w-full border rounded-xl p-2">${esc(data.notes?.[date]?.[me]||'')}</textarea>`);
+  const o = other(), got = data.notes?.[shift(morning(),-1)]?.[o];
+  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schrieb dir gestern:</b> ${esc(got)}</p>` : '') + `<textarea data-z="1" rows="2" placeholder="Ein Dank oder ein lieber Satz …" class="w-full border rounded-xl p-2">${esc(data.notes?.[today()]?.[me]||'')}</textarea><p class="text-xs text-slate-500">${esc(name(o))} sieht ihn erst morgen früh.</p>`);
 }
 // Kommunikationstraining: 35 Tage, ohne Wiederholung
 const FEEL = `Angst: Furcht, Sorge, Beklemmung, Bangigkeit, Panik
@@ -401,6 +401,31 @@ function hero() {
   const h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
   return `<div class="hero"><div class="flex-1"><b>${hi}, ${esc(name(me))}</b><p class="text-sm font-semibold">Kurz durchatmen. Wie war euer Tag?</p></div>${ART}</div>`;
 }
+const EX = {
+ AG:'z. B. eine Umarmung, ein Kuss, ein Kompliment, mir Kaffee gebracht',
+ A4:'z. B. umarmt, geküsst, etwas Nettes gesagt, eine liebe Nachricht geschickt',
+ CL:'z. B. eine Aufgabe abgenommen, auf die ich keine Lust hatte, das Kind übernommen, etwas für mich erledigt',
+ C5:'z. B. eine lästige Aufgabe abgenommen, das Kind übernommen, einen Anruf erledigt',
+ DW:'z. B. Danke gesagt, mich für etwas gelobt, gesagt, was du an mir schätzt',
+ D0:'z. B. Danke gesagt, etwas konkret gelobt, gesagt, was ich an dir schätze',
+ FZ:'z. B. Handy weggelegt und zugehört, zusammen Tee getrunken, spazieren gegangen',
+ F4:'z. B. ein Gespräch ohne Handy, gemeinsames Essen in Ruhe, ein Spaziergang',
+ H0:'z. B. Sport, ein Bad, lesen, eine Freundin oder einen Freund anrufen',
+ H7:'z. B. kurz hingesetzt, in Ruhe etwas getrunken, ans Fenster oder an die Luft'
+};
+const WISHES = ['Mehr Umarmungen und Zärtlichkeit','Mehr ungestörte Gespräche','Mehr Hilfe im Haushalt','Mehr Zeit für mich allein','Mehr gemeinsame Unternehmungen','Mehr Lob und Danke','Mehr Geduld im Ton','Mehr Eigeninitiative beim Planen','Mehr Lust und Intimität','Mehr Leichtigkeit und Lachen'];
+function wishCard() {
+  const mineW = data.wishes?.[date]?.[me] || [];
+  return `<section class="p-H space-y-3"><h2 class="font-bold">🪄 Wenn du einen Zauberstab hättest</h2><div><p class="text-sm mb-1">Was wünschst du dir von ${esc(name(other()))} noch etwas mehr? Wähle bis zu 3.</p><div class="space-y-2">${WISHES.map((w,i) => `<div class="flex">${btn(mineW.includes(w), `data-wish="${i}"`, w, me==='p1'?'bg-teal-700':'bg-indigo-600')}</div>`).join('')}</div><textarea data-wt="1" rows="2" placeholder="Eigener Wunsch …" class="w-full border rounded-xl p-2 mt-1">${esc(data.wishText?.[date]?.[me]||'')}</textarea><p class="text-xs text-slate-500">${esc(name(other()))} sieht das ab morgen eine Woche lang.</p></div></section>`;
+}
+// Ein neuer Tag beginnt für Zettel und Wünsche um 5 Uhr
+const morning = () => iso(new Date(Date.now() - 5*36e5));
+function partnerWish() {
+  let w = shift(morning(),-1);
+  while (w >= '2026-12-30' && !isFull(w)) w = shift(w,-1);
+  const o = other(), list = [...(data.wishes?.[w]?.[o] || []), data.wishText?.[w]?.[o]].filter(Boolean);
+  return list.length ? card(`<h2 class="font-bold">🪄 ${esc(name(o))} wünscht sich diese Woche</h2><ul class="list-disc pl-4 text-sm">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : '';
+}
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
   return hero() + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
@@ -408,9 +433,9 @@ function dayView() {
   + (() => {
     const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
-      return items.length ? `<section class="p-${x.id} space-y-3">` + `<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}</p><div class="flex gap-1">${(YN.has(k) ? ['J','N',0] : [1,2,3,4,5,0]).map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n === 'J' ? 'Ja' : n === 'N' ? 'Nein' : n || '–', col)).join('')}</div></div>`).join('') + '</section>' : ''; }).join('');
-    return noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
-      + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '') + training();
+      return items.length ? `<section class="p-${x.id} space-y-3">` + `<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}${EX[k] ? `<span class="block text-xs text-slate-500" style="font-weight:400">${EX[k]}</span>` : ''}</p><div class="flex gap-1">${(YN.has(k) ? ['J','N',0] : [1,2,3,4,5,0]).map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n === 'J' ? 'Ja' : n === 'N' ? 'Nein' : n || '–', col)).join('')}</div></div>`).join('') + '</section>' : ''; }).join('');
+    return partnerWish() + noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
+      + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) + wishCard() : '') + training();
   })();
 }
 // Zeiträume von 31 Tagen ab dem 30.12.2026
@@ -452,7 +477,7 @@ function chart() {
 function dayInfo(d) {
   const rows = P.flatMap(x => x.q.map((q,i) => ({ q, v: val(d,me,key(x,i)), k: key(x,i) }))).filter(r => r.v > 0 && !SEEN.has(r.k)).sort((a,b) => b.v - a.v);
   const list = (t,c,a) => a.length ? `<p class="text-sm font-semibold ${c}">${t}</p><ul class="list-disc pl-4 text-sm">${a.map(r => `<li>${r.q} (${r.v})</li>`).join('')}</ul>` : '';
-  return `<div class="bg-slate-50 rounded-xl p-3 space-y-1"><p class="font-bold">${d.split('-').reverse().join('.')}</p><p class="text-sm">${esc(name(me))} ${num(value(d,me))} · ${esc(name(other()))} ${num(value(d,other()))}</p>${list('Lief gut','text-emerald-700',rows.filter(r => r.v >= 4).slice(0,3))}${list('War schwer','text-rose-700',rows.filter(r => r.v <= 2).slice(-3))}${ACTS.some(a => val(d,me,a[0]) === 'J') ? `<p class="text-sm font-semibold text-teal-700">Passiert: ${ACTS.filter(a => val(d,me,a[0]) === 'J').map(a => a[1]).join(', ')}</p>` : ''}${rows.length ? '' : '<p class="text-sm text-slate-500">Keine Skalenwerte an diesem Tag.</p>'}</div>`;
+  return `<div class="bg-slate-50 rounded-xl p-3 space-y-1"><p class="font-bold">${d.split('-').reverse().join('.')}</p><p class="text-sm">${esc(name(me))} ${num(value(d,me))} · ${esc(name(other()))} ${num(value(d,other()))}</p>${list('Lief gut','text-emerald-700',rows.filter(r => r.v >= 4).slice(0,3))}${list('War schwer','text-rose-700',rows.filter(r => r.v <= 2).slice(-3))}${ACTS.some(a => val(d,me,a[0]) === 'J') ? `<p class="text-sm font-semibold text-teal-700">Deine Ja-Antworten: ${ACTS.filter(a => val(d,me,a[0]) === 'J').map(a => a[1]).join(', ')}</p>` : ''}${rows.length ? '' : '<p class="text-sm text-slate-500">Keine Skalenwerte an diesem Tag.</p>'}</div>`;
 }
 function scrub(e) {
   const svg = e.target.closest?.('#plot'); if (!svg || !pts) return;
@@ -629,6 +654,13 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.me) { me = d.me; view = 'day'; date = today(); window.scrollTo(0,0); }
   else if (d.all) showAll = true;
+  else if (d.wish !== undefined) {
+    const w = WISHES[d.wish], cur = data.wishes?.[date]?.[me] || [];
+    if (!cur.includes(w) && cur.length >= 3) return;
+    const next = cur.includes(w) ? cur.filter(x => x !== w) : [...cur, w];
+    (( data.wishes ||= {})[date] ||= {})[me] = next;
+    save({ wishes:{ [date]:{ [me]: next } } });
+  }
   else if (d.range) range = d.range;
   else if (d.cal === 'back') calDay = shift(calDay,-1);
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
@@ -648,7 +680,8 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.o && myRef) { mine[t.dataset.o] = t.value; clearTimeout(timers[t.dataset.o]); timers[t.dataset.o] = setTimeout(() => setDoc(myRef, { [t.dataset.o]: t.value }, { merge:true }).catch(e => alert('Nicht gespeichert: ' + e.code)), 700); }
-  if (t.dataset.z) { (( data.notes ||= {})[date] ||= {})[me] = t.value; later('z'+me+date, { notes:{ [date]:{ [me]: t.value } } }); }
+  if (t.dataset.z) { const d = today(); (( data.notes ||= {})[d] ||= {})[me] = t.value; later('z'+me+d, { notes:{ [d]:{ [me]: t.value } } }); }
+  if (t.dataset.wt) { (( data.wishText ||= {})[date] ||= {})[me] = t.value; later('w'+me+date, { wishText:{ [date]:{ [me]: t.value } } }); }
   const n = t.dataset.name;
   if (n) { data.names = { ...data.names, [n]: t.value }; if (n !== 'kind') t.nextElementSibling.textContent = 'Als ' + name(n) + ' starten'; later('name'+n, { names:{ [n]: t.value } }); }
 });
