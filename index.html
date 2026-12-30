@@ -43,7 +43,7 @@ main[data-v=stats] section h2::before{display:none}
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V12</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V13</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -70,15 +70,17 @@ const P = [
  { id:'A', t:'Kommunikation', k:['A0','A1','K1','K2','A2','A4','A5n','K3','K4'], q:['Ich bin auf deine kleinen Signale (Frage, Blick, Witz) eingegangen.','Ich habe dir zugehört, ohne zu unterbrechen oder aufs Handy zu schauen.','Ich habe nachgefragt, um dich richtig zu verstehen.','Ich habe Wünsche als „Ich …“ gesagt statt als Vorwurf.','Ich blieb im Ton respektvoll, ohne Spott oder Verallgemeinerungen („immer“, „nie“).','Ich habe dir eine liebevolle Geste gezeigt (Umarmung, Kuss, nettes Wort, kleiner Gefallen).','Ich blieb geduldig, auch wenn ich genervt war.','Ich habe Schwieriges zu einem passenden Zeitpunkt angesprochen.','Ich habe dich nach deinem Tag gefragt und wirklich zugehört.'] },
  { id:'C', t:'Unterstützung', k:['C0','C1','C2','C3','C4','C5'], q:['Ich habe gefragt oder gespürt, was du brauchst, bevor ich Lösungen anbot.','Ich habe dir Zeit für dich ermöglicht.','Ich habe meine Belastungsgrenze ruhig angesprochen.','Ich habe mich für das interessiert, was dir wichtig ist.','Ich habe dir Mut gemacht oder mich mit dir gefreut.','Ich habe dir heute eine Kleinigkeit erleichtert.'] },
  { id:'D', t:'Wertschätzung & Reparatur', k:['D0','D1','D2','D3','D4','D5'], q:['Ich habe dir konkrete Wertschätzung gezeigt.','Nach Spannungen bin ich auf dich zugegangen.','Ich habe eigene Fehler frühzeitig eingestanden.','Ich habe, wenn nötig, eine Pause angekündigt statt nachzulegen.','Ich habe dein Entgegenkommen oder deine Entschuldigung angenommen.','Ich habe mich heute bei dir für etwas Konkretes bedankt.'] },
- { id:'E', t:'Gesamtbild', k:['E0','E1','E2','E3','E4','E5','E6'], q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.','Ich habe mich auf unsere gemeinsame Zukunft gefreut.','Ich bin heute gern zu dir nach Hause gekommen oder habe mich auf dich gefreut.'] },
+ { id:'E', t:'Unser Erleben', k:['E0','E1','E2','E3','E4','E5','E6'], q:['Ich habe mich von dir verstanden und unterstützt gefühlt.','Ich war heute mit unserer Beziehung zufrieden.','Ich habe mich dir nah gefühlt.','Wir waren ein Team.','Ich konnte bei dir so sein, wie ich bin.','Ich habe mich auf unsere gemeinsame Zukunft gefreut.','Ich bin heute gern zu dir nach Hause gekommen oder habe mich auf dich gefreut.'] },
  { id:'F', t:'Nähe & Elternteam', k:['F0','F1','F3','G0','G1','G2','F4','F5'], q:['Wir hatten liebevolle körperliche Nähe.','Ich habe mich dafür interessiert, was dich innerlich beschäftigt.','Ich habe mit dir gelacht oder etwas Schönes geteilt.','Ich habe dich als Elternteil unterstützt.','Ich habe dein Vorgehen mit unserem Kind nicht vor anderen kritisiert.','Ich habe mich mit dir beim Kind gut abgestimmt.','Ich habe bewusst Zeit nur für uns geschaffen.','Ich habe dich heute bewusst berührt oder umarmt.'] },
  { id:'H', t:'Meine Entwicklung', k:['H0','H1','H2','H3','H6','H7','H8','H9','H10'], q:['Ich habe mir heute etwas Gutes getan.','Ich habe mich nicht bloß nach den Erwartungen anderer gerichtet.','Ich habe nach dem gehandelt, was mir wichtig ist.','Ich habe meine Bedürfnisse bemerkt und ausgesprochen.','Ich hatte Zeit, in der ich neue Kraft schöpfen konnte.','Ich habe heute kleine Pausen gemacht.','Ich war heute achtsam (bewusst riechen, schmecken, fühlen, hören).','Ich habe gut für meinen Körper gesorgt (Schlaf, Essen, Bewegung).','Ich bin heute mit Zuversicht durch den Tag gegangen.'] }
 ];
 const iso = d => new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const DROP = new Set(['K4','A1','A2','C4','D5','E6','F0','F3','H10','K3','E3','E5','F1','H3']);
+const DROP = new Set(['D4','F5','K4','A1','A2','C4','D5','E6','F0','F3','H10','K3','E3','E5','F1','H3']);
 P.forEach(x => { const keep = x.q.map((q,i) => [x.k?.[i] ?? x.id+i, q]).filter(([k]) => !DROP.has(k));
-  if (x.id === 'A') keep.unshift(['AP','Du hast mir heute aufmerksam zugehört.']);
-  if (x.id === 'C') keep.unshift(['CP','Du hast mich heute unterstützt.']);
+  if (x.id === 'A') keep.unshift(['AG','Du hast mir heute eine liebevolle Geste gezeigt.']);
+  if (x.id === 'C') keep.unshift(['CL','Du hast mir heute eine Kleinigkeit erleichtert.']);
+  if (x.id === 'D') keep.unshift(['DW','Du hast mir heute konkrete Wertschätzung gezeigt.']);
+  if (x.id === 'F') keep.unshift(['FZ','Du hast dir heute bewusst Zeit für uns genommen.']);
   x.k = keep.map(a => a[0]); x.q = keep.map(a => a[1]); });
 const key = (x,i) => x.k[i];
 // gespeicherte Antworten der früheren Genervt-Frage werden umgedreht übernommen
@@ -189,13 +191,20 @@ const save = obj => setDoc(ref, obj, { merge:true }).catch(e => alert('Sync-Fehl
 const timers = {};
 const later = (key, obj) => { clearTimeout(timers[key]); timers[key] = setTimeout(() => save(obj), 700); };
 
-const DAILY = new Set(['AP','A4','A5n','CP','C0','C5','D0','D1','E0','E1','F4','F5','H0','H7','H8']);
-const SEEN = new Set(['AP','CP']); // Fremdsicht: getrennt ausgewertet
+const DAILY = new Set(['AG','A4','A5n','CL','C0','C5','DW','D0','FZ','F4','E0','E1','H0','H7','H8']);
+// Drei Sichtweisen, getrennt ausgewertet: Ich (eigenes Verhalten), Du (beim anderen beobachtet), Wir (Säule E)
+const PAIRS = [['A','A4','AG','Liebevolle Geste'],['C','C5','CL','Alltag erleichtert'],['D','D0','DW','Wertschätzung'],['F','F4','FZ','Zeit für uns']];
+const SEEN = new Set(PAIRS.map(a => a[2]));
+function pair(p, [, ich, du], n = 28) {
+  const o = p === 'p1' ? 'p2' : 'p1';
+  const v = last28().slice(-n).map(d => [val(d,p,ich), val(d,o,du)]).filter(a => a[0] > 0 && a[1] > 0);
+  return v.length >= 3 ? { self: mean(v.map(a => a[0])), felt: mean(v.map(a => a[1])), n: v.length } : null;
+}
 const isFull = d => d === '2026-12-30' || (d > '2026-12-30' && new Date(d+'T12:00').getDay() === 3);
 let showAll = false;
 function avg(day, p, pillar, kind = 'd') {
   const v = [];
-  P.filter(x => pillar === 'all' ? x.id !== 'H' : x.id === pillar).forEach(x => x.q.forEach((_, i) => {
+  P.filter(x => pillar === 'all' ? x.id !== 'H' && x.id !== 'E' : x.id === pillar).forEach(x => x.q.forEach((_, i) => {
     const n = val(day,p,key(x,i)); if (n > 0 && !SEEN.has(key(x,i)) && DAILY.has(key(x,i)) === (kind === 'd')) v.push(n);
   }));
   return v.length ? v.reduce((a,b) => a+b) / v.length : null;
@@ -337,11 +346,11 @@ function ampel() {
   const rows = P.map(x => {
     const v = ['p1','p2'].map(p => { const a = days.map(d => mean([avg(d,p,x.id), avg(d,p,x.id,'w')])).filter(n => n !== null); return a.length >= 5 ? mean(a) : null; });
     if (v.includes(null)) return `<p class="text-sm">⚪ ${x.t}: noch zu wenig Tage</p>`;
-    const min = Math.min(...v), gap = Math.abs(v[0]-v[1]) >= 1;
+    const min = Math.min(...v), gap = x.id === 'E' ? Math.abs(v[0]-v[1]) >= 1 : PAIRS.filter(q => q[0] === x.id).some(q => ['p1','p2'].some(p => { const r = pair(p,q,14); return r && Math.abs(r.self-r.felt) >= 1; }));
     const [dot, text] = min < LOW ? ['🔴','etwas ändern'] : min < GOOD || gap ? ['🟡', gap ? 'darüber sprechen' : 'beobachten'] : ['🟢','so weitermachen'];
     return `<p class="text-sm">${dot} <b>${x.t}</b>: ${num(v[0])} und ${num(v[1])} – ${text}</p>`;
   }).join('');
-  return card(`<h2 class="font-bold">🚦 Ab wann handeln?</h2>${rows}<p class="text-sm">Schnitt der letzten 14 Tage. 🟢 beide ab 3,5. 🟡 einer unter 3,5 oder Abstand ab 1,0. 🔴 einer unter 2,5.</p><p class="text-sm">Bleibt ein Bereich 4 Wochen rot, holt euch Unterstützung, zum Beispiel bei einer Paarberatung.</p><p class="text-sm font-semibold text-rose-700">Unabhängig von Zahlen sofort Hilfe holen bei Gewalt, Drohungen oder Angst voreinander.</p><p class="text-xs text-slate-500">Diese Grenzen sind Faustregeln und nicht wissenschaftlich geprüft. Ein geprüfter Vergleich ist der Fragebogen CSI-4 (Funk und Rogge 2007): Dort gelten in der englischen Fassung weniger als 13,5 von 21 Punkten als deutliche Unzufriedenheit.</p>`);
+  return card(`<h2 class="font-bold">🚦 Ab wann handeln?</h2>${rows}<p class="text-sm">Schnitt der letzten 14 Tage. 🟢 beide ab 3,5. 🟡 einer unter 3,5, oder ab 1,0 Abstand zwischen „gegeben“ und „angekommen“ (bei Unser Erleben zwischen euch). 🔴 einer unter 2,5.</p><p class="text-sm">Bleibt ein Bereich 4 Wochen rot, holt euch Unterstützung, zum Beispiel bei einer Paarberatung.</p><p class="text-sm font-semibold text-rose-700">Unabhängig von Zahlen sofort Hilfe holen bei Gewalt, Drohungen oder Angst voreinander.</p><p class="text-xs text-slate-500">Diese Grenzen sind Faustregeln und nicht wissenschaftlich geprüft. Ein geprüfter Vergleich ist der Fragebogen CSI-4 (Funk und Rogge 2007): Dort gelten in der englischen Fassung weniger als 13,5 von 21 Punkten als deutliche Unzufriedenheit.</p>`);
 }
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
@@ -350,7 +359,7 @@ function dayView() {
   + (() => {
     const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
-      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
+      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
     return noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
       + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '') + training();
   })();
@@ -378,7 +387,7 @@ function chart() {
   let at = mineV.findLastIndex(v => v !== null); if (at < 0) at = 0;
   pts = { days, X, Y, at };
   const short = d => d.slice(8) + '.' + d.slice(5,7) + '.';
-  return card(`<select id="pick" class="w-full border rounded-lg p-2"><option value="all">Tagesfragen: gesamt</option><option value="week" ${pick==='week'?'selected':''}>Wochenfragen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
+  return card(`<select id="pick" class="w-full border rounded-lg p-2"><option value="all">Mein Beitrag (Tagesfragen)</option><option value="week" ${pick==='week'?'selected':''}>Wochenfragen</option>${P.map(x => `<option value="${x.id}" ${pick===x.id?'selected':''}>${x.t}</option>`).join('')}</select>
     <div><p class="text-sm text-slate-500">${esc(name(me))}</p><p class="text-4xl font-bold">${num(mean(mineV))}</p><p class="text-sm font-semibold" style="color:${color}">${have.length > 1 ? (diff >= 0 ? '▲ +' : '▼ ') + num(diff) + ' Trend im Zeitraum' : 'Trend ab zwei Einträgen'}</p></div>
     <svg id="plot" viewBox="0 0 340 180" class="w-full" style="touch-action:pan-y">
       ${have.length ? `<line x1="0" x2="340" y1="${Y(mean(mineV))}" y2="${Y(mean(mineV))}" stroke="#94a3b8" stroke-dasharray="2 5"/>` : ''}
@@ -421,10 +430,10 @@ const B = {
     ['Deci und Ryan: Selbstbestimmung','Autonomie, Können und Verbundenheit tragen das Wohlbefinden.','Jeden Sonntag eine Sache nur für dich fest einplanen.']]
 };
 function fazit(x, a, b) {
-  const far = Math.abs(a-b) >= 1, low = a < LOW && b < LOW, one = !low && (a < LOW || b < LOW);
+  const far = x.id === 'E' && Math.abs(a-b) >= 1, low = a < LOW && b < LOW, one = !low && (a < LOW || b < LOW);
   const t = [];
   if (low) t.push('<b>Ihr liegt beide niedrig.</b> Seht das als gemeinsame Aufgabe, nicht als Schuld eines Einzelnen. Probiert eine Übung 14 Tage lang. Bleibt es über Wochen so, ist eine Paarberatung sinnvoll.');
-  if (far) t.push(`<b>Ihr liegt weit auseinander.</b> ${esc(name(a > b ? 'p1' : 'p2'))} bewertet das eigene Verhalten deutlich höher. Das kann an mehr Einsatz oder an einem strengeren Maßstab liegen. Fragt einander nach je einem Beispiel.`);
+  if (far) t.push(`<b>Ihr erlebt es unterschiedlich.</b> ${esc(name(a > b ? 'p2' : 'p1'))} hat diese Zeit schwerer empfunden. Fragt nach einem Beispiel.`);
   if (one && !far) t.push('<b>Einer von euch liegt niedrig.</b> Fragt, was gerade im Weg steht (Schlaf, Stress, Kind, Dienst) und was der andere abnehmen kann.');
   if (!t.length) t.push(a >= GOOD && b >= GOOD ? '<b>Das läuft gut.</b> Sagt euch, was funktioniert, und behaltet es bei.' : '<b>Solide, mit Luft nach oben.</b> Wählt eine kleine Sache für die nächste Woche.');
   return `<div class="${low || far ? 'bg-amber-50 border-amber-200' : 'bg-slate-50'} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${B[x.id].map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
@@ -436,7 +445,7 @@ const legend = () => `<p class="text-sm"><span class="text-teal-700">● ${esc(n
 
 function overview() {
   const d = last28(), now = d.slice(21), before = d.slice(14,21);
-  return card(`<h2 class="font-bold">Diese Woche</h2><div class="grid grid-cols-2 gap-2">${['p1','p2'].map(p => {
+  return card(`<h2 class="font-bold">Mein Beitrag diese Woche</h2><div class="grid grid-cols-2 gap-2">${['p1','p2'].map(p => {
     const a = mean(now.map(x => avg(x,p,'all'))), b = mean(before.map(x => avg(x,p,'all'))), n = now.filter(x => avg(x,p,'all') !== null).length;
     const tr = a === null || b === null ? 'kein Vorwochenwert' : `${a-b >= 0 ? '▲ +' : '▼ '}${num(a-b)} zur Vorwoche`;
     return `<div class="border rounded-xl p-3"><p class="text-xs">${esc(name(p))}</p><p class="text-3xl font-bold" style="color:${COL[p]}">${num(a)}</p><p class="text-xs text-slate-500">${tr}<br>${n} von 7 Tagen</p></div>`;
@@ -464,10 +473,11 @@ function questions() {
     return { q, a, b };
   })).filter(r => r.a !== null && r.b !== null).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b) || (x.a+x.b) - (y.a+y.b));
   if (!list.length) return '';
+  const same = P.find(x => x.id === 'E').q;
   const X = v => 10 + (v-1)*75;
   const row = r => `<div><p class="text-xs">${r.q}</p><svg viewBox="0 0 320 24" class="w-full"><line x1="10" x2="310" y1="12" y2="12" stroke="#e2e8f0" stroke-width="2"/><line x1="${X(r.a)}" x2="${X(r.b)}" y1="12" y2="12" stroke="#f59e0b" stroke-width="5"/><circle cx="${X(r.a)}" cy="12" r="7" fill="${COL.p1}"/><circle cx="${X(r.b)}" cy="12" r="5" fill="${COL.p2}"/></svg><p class="text-xs text-slate-500">${num(r.a)} zu ${num(r.b)}</p></div>`;
   const strong = [...list].sort((x,y) => (y.a+y.b) - (x.a+x.b));
-  return card(`<h2 class="font-bold">Größte Unterschiede je Frage</h2><p class="text-xs text-slate-500">Links 1, rechts 5 (rechts ist gut).</p>${list.slice(0,5).map(row).join('')}${legend()}`)
+  return card(`<h2 class="font-bold">Wo ihr unterschiedlich erlebt</h2><p class="text-xs text-slate-500">Links 1, rechts 5 (rechts ist gut).</p>${list.filter(r => same.includes(r.q)).slice(0,5).map(row).join('')}${legend()}`)
     + card(`<h2 class="font-bold">Stärken und Baustellen</h2><p class="text-sm font-semibold text-emerald-700">Eure drei Stärken</p><ul class="list-disc pl-4 text-sm">${strong.slice(0,3).map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul><p class="text-sm font-semibold text-rose-700">Hier könnt ihr wachsen</p><ul class="list-disc pl-4 text-sm">${strong.slice(-3).reverse().map(r => `<li>${r.q} (${num((r.a+r.b)/2)})</li>`).join('')}</ul>`);
 }
 function weekdays() {
@@ -490,16 +500,16 @@ const tipLine = (r, extra) => `<div class="tip"><p class="text-xs font-bold uppe
 function plan() {
   const sc = { p1:scores('p1'), p2:scores('p2') };
   if (!sc.p1.length && !sc.p2.length) return card('<h2 class="font-bold">Fazit</h2><p class="text-sm">Füllt den ersten Fragebogen aus, dann erscheinen hier eure Empfehlungen.</p>');
-  const overall = p => mean(sc[p].map(r => r.a));
+  const overall = p => mean(sc[p].filter(r => !['Unser Erleben','Meine Entwicklung'].includes(r.area)).map(r => r.a));
   const areas = P.map(x => ({ t:x.t, a:mean(['p1','p2'].flatMap(p => sc[p].filter(r => r.area === x.t).map(r => r.a))) })).filter(x => x.a !== null).sort((a,b) => b.a - a.a);
   const word = a => a >= GOOD ? 'gut' : a >= LOW ? 'beobachten' : 'hier sollte sich etwas ändern';
   let h = card(`<h2 class="font-bold">Euer Gesamtfazit</h2>${['p1','p2'].map(p => `<p class="text-sm">${esc(name(p))}: <b>${num(overall(p))}</b>${sc[p].length ? ' – ' + word(overall(p)) : ' – noch keine Einträge'}</p>`).join('')}<p class="text-sm">Größte Stärke: <b>${areas[0].t}</b> (${num(areas[0].a)}). Hier könnt ihr wachsen: <b>${areas.at(-1).t}</b> (${num(areas.at(-1).a)}).</p><p class="text-xs text-slate-500">Grundlage sind die letzten 4 Wochen. Bei wenigen Einträgen ist das nur eine Momentaufnahme.</p>`);
   const both = sc.p1.map(r => ({ ...r, b:sc.p2.find(o => o.k === r.k)?.a })).filter(r => r.b !== undefined);
-  const low = both.filter(r => r.a < LOW && r.b < LOW), gap = both.filter(r => Math.abs(r.a-r.b) >= 1).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b));
+  const low = both.filter(r => r.a < LOW && r.b < LOW), gap = both.filter(r => r.area === 'Unser Erleben' && Math.abs(r.a-r.b) >= 1).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b));
   if (low.length) h += card(`<h2 class="font-bold">⚠️ Hier seid ihr beide niedrig</h2><p class="text-sm">Geht das gemeinsam an, ohne Schuldfrage. Wählt höchstens zwei Punkte für 14 Tage.</p>${low.map(r => tipLine(r, num(r.a)+' und '+num(r.b))).join('')}`);
-  if (gap.length) h += card(`<h2 class="font-bold">↔️ Hier liegt ihr weit auseinander</h2><p class="text-sm">Fragt einander: „Woran hast du das festgemacht?“ Erst zuhören, dann die eigene Sicht.</p>${gap.map(r => tipLine(r, `${esc(name('p1'))} ${num(r.a)}, ${esc(name('p2'))} ${num(r.b)}`)).join('')}`);
+  if (gap.length) h += card(`<h2 class="font-bold">↔️ Hier erlebt ihr es unterschiedlich</h2><p class="text-sm">Fragt einander: „Woran hast du das festgemacht?“ Erst zuhören, dann die eigene Sicht.</p>${gap.map(r => tipLine(r, `${esc(name('p1'))} ${num(r.a)}, ${esc(name('p2'))} ${num(r.b)}`)).join('')}`);
   ['p1','p2'].forEach(p => {
-    const weak = [...sc[p]].sort((a,b) => a.a - b.a).slice(0,5), good = [...sc[p]].sort((a,b) => b.a - a.a).slice(0,2);
+    const acts = sc[p].filter(r => r.area !== 'Unser Erleben'), weak = [...acts].sort((a,b) => a.a - b.a).slice(0,5), good = [...acts].sort((a,b) => b.a - a.a).slice(0,2);
     if (weak.length) h += card(`<h2 class="font-bold">🎯 Persönlicher Plan für ${esc(name(p))}</h2><p class="text-sm">Das läuft gut: ${good.map(r => '„'+r.q+'“').join(' und ')}</p><p class="text-sm">Deine fünf niedrigsten Punkte. Starte mit dem ersten:</p>${weak.map(r => tipLine(r, num(r.a)+' · '+r.days+' Einträge')).join('')}`);
   });
   return h;
@@ -511,7 +521,7 @@ function weekTask() {
   return card(`<h2 class="font-bold">📌 Wochenanalyse vom ${de(w)}</h2><p class="text-sm">Eine Aufgabe pro Person für die nächsten 7 Tage.</p>` + ['p1','p2'].map(p => {
     const done = P.some(x => x.q.some((_,i) => !DAILY.has(key(x,i)) && val(w,p,key(x,i)) !== undefined));
     if (!done) return `<p class="text-sm"><b>${esc(name(p))}:</b> erscheint, sobald die Wochenfragen vom ${de(w)} ausgefüllt sind.</p>`;
-    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = SEEN.has(k) ? [] : days.map(d => val(d,p,k)).filter(z => z > 0); return v.length ? { k, q, area:x.t, a:mean(v) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
+    const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i), v = SEEN.has(k) || x.id === 'E' ? [] : days.map(d => val(d,p,k)).filter(z => z > 0); return v.length ? { k, q, area:x.t, a:mean(v) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
     if (!sc.length) return '';
     const good = sc.at(-1);
     return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Gut lief: „${good.q}“ (${num(good.a)})</p>` + tipLine(sc[0], 'Deine Aufgabe · zuletzt ' + num(sc[0].a));
@@ -520,19 +530,23 @@ function weekTask() {
 const openSet = new Set();
 document.addEventListener('toggle', e => { const id = e.target.dataset?.f; if (id) e.target.open ? openSet.add(id) : openSet.delete(id); }, true);
 function perception() {
-  return card(`<h2 class="font-bold">So kommt es an</h2>` + ['p1','p2'].map(p => { const o = p === 'p1' ? 'p2' : 'p1';
-    const m = k => mean(last28().map(d => { const n = val(d,o,k); return n > 0 ? n : null; }));
-    return `<p class="text-sm"><b>${esc(name(p))}</b> aus Sicht von ${esc(name(o))}: zugehört ${num(m('AP'))} · unterstützt ${num(m('CP'))}</p>`; }).join(''));
+  const rows = ['p1','p2'].map(p => { const o = p === 'p1' ? 'p2' : 'p1';
+    const own = mean(last28().map(d => avg(d,p,'all'))), ex = mean(last28().map(d => avg(d,p,'E')));
+    const felt = mean(last28().flatMap(d => [...SEEN].map(k => { const n = val(d,o,k); return n > 0 ? n : null; })));
+    return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Mein Beitrag: <b>${num(own)}</b><br>Bei ${esc(name(o))} angekommen: <b>${num(felt)}</b><br>Unser Erleben: <b>${num(ex)}</b></p>`; }).join('');
+  const pairs = PAIRS.map(q => `<p class="text-sm font-semibold">${q[3]}</p>` + ['p1','p2'].map(p => { const r = pair(p,q), o = p === 'p1' ? 'p2' : 'p1';
+    return `<p class="text-sm">${r ? (Math.abs(r.self-r.felt) >= 1 ? '↔️ ' : '✓ ') : '⚪ '}${esc(name(p))} sagt ${r ? num(r.self) : '–'}, ${esc(name(o))} erlebt ${r ? num(r.felt) : '–'}</p>`; }).join('')).join('');
+  return card(`<h2 class="font-bold">Drei Blickwinkel</h2>${rows}`) + card(`<h2 class="font-bold">Gegeben und angekommen</h2><p class="text-xs text-slate-500">Gleiche Handlung, zwei Sichtweisen. Nur Tage, an denen beide geantwortet haben, mindestens 3. ↔️ heißt ab 1,0 Abstand: fragt nach einem Beispiel.</p>${pairs}`);
 }
 function statsView() {
   const count = p => last28().filter(d => Object.keys(data.days?.[d]?.[p] || {}).length).length;
   if (count('p1') < 5 || count('p2') < 5) return card(`<h2 class="font-bold">Eure Auswertung wächst noch</h2><p class="text-sm">Sie erscheint, sobald ihr beide an 5 Tagen geantwortet habt.</p>${['p1','p2'].map(p => `<p class="text-sm"><b>${esc(name(p))}:</b> ${Math.min(count(p),5)} von 5 Tagen</p>`).join('')}`);
-  return weekTask() + ampel() + overview() + radar() + perception() + heat() + questions() + weekdays()
+  return weekTask() + ampel() + perception() + overview() + radar() + heat() + questions() + weekdays()
     + `<details data-f="tips" ${openSet.has('tips') ? 'open' : ''}><summary class="bg-white rounded-2xl p-4 font-bold shadow">Alle Tipps im Detail ▾</summary><div class="space-y-4 mt-4">${tipsDetail()}</div></details>`;
 }
 function tipsDetail() {
   const f = n => n.toFixed(1).replace('.', ',');
-  return plan() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 2,5, „gut“ ab 3,5, wie bei der Ampel (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
+  return plan() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. Säulenwerte zeigen den eigenen Beitrag, bei Unser Erleben das Empfinden. „niedrig“ unter 2,5, „gut“ ab 3,5, wie bei der Ampel (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
   + P.map(x => {
     const m = (p,k) => mean(last28().map(d => avg(d,p,x.id,k)));
     const [a,b] = ['p1','p2'].map(p => mean([m(p,'d'), m(p,'w')]));
