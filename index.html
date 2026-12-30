@@ -65,13 +65,23 @@ button[data-k].text-white,button[data-k].text-white.bg-indigo-600{box-shadow:non
 .bg-emerald-50{background:#e5ebe0!important}.bg-indigo-50{background:#e9e4e8!important}.bg-amber-50{background:#f5eedf!important;border-color:#e6d9bd!important}
 .text-emerald-700,.text-indigo-700{color:#4f6b56!important}.text-rose-700,.text-amber-700{color:#8f5540!important}
 .bg-rose-600{background:#a96a52!important}
-.breath{width:5rem;height:5rem;margin:.5rem auto;border-radius:99px;background:#a96a52;animation:breath 10s ease-in-out infinite}
-@keyframes breath{0%,100%{transform:scale(.55);opacity:.45}40%{transform:scale(1);opacity:.85}}
+.bears{background:#fbf3e6!important}
+.sway-l,.sway-r{transform-box:fill-box;transform-origin:bottom center;animation:swl 4s ease-in-out infinite}
+.sway-r{animation-name:swr}
+@keyframes swl{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes swr{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.float{animation:float 3s ease-out infinite;opacity:0}
+@keyframes float{0%{transform:translateY(10px);opacity:0}25%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+.chip{display:inline-block;margin:.2rem;padding:.4rem .8rem;border-radius:99px;background:#fff;font-size:.85rem;font-weight:600;opacity:0;animation:pop .5s ease-out forwards}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sway-l,.sway-r,.blink,.float{animation:none}.chip{animation:none;opacity:1}}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V18</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V20</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -428,93 +438,39 @@ function partnerWish() {
   const o = other(), list = [...(data.wishes?.[w]?.[o] || []), data.wishText?.[w]?.[o]].filter(Boolean);
   return list.length ? card(`<h2 class="font-bold">🪄 ${esc(name(o))} wünscht sich diese Woche</h2><ul class="list-disc pl-4 text-sm">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : '';
 }
-// Meditation: Text entsteht täglich neu aus euren Antworten von gestern, gesprochen von der Stimme des Handys
-const PHRASE = { A4:'liebevolle Gesten', AG:'liebevolle Gesten', A5n:'Geduld miteinander', C5:'gegenseitige Hilfe im Alltag', CL:'gegenseitige Hilfe im Alltag', C0:'das Nachfragen, was der andere braucht',
-  D0:'Wertschätzung', DW:'Wertschätzung', F4:'bewusste Zeit füreinander', FZ:'bewusste Zeit füreinander', E0:'das Gefühl, verstanden zu werden', E1:'Zufriedenheit mit eurer Beziehung' };
-const OWN = { H0:'Du hast dir etwas Gutes getan.', H7:'Du hast dir kleine Pausen erlaubt.', H8:'Du warst achtsam mit deinen Sinnen.', A4:'Du hast Zärtlichkeit verschenkt.', A5n:'Du bist geduldig geblieben.', C5:'Du hast etwas leichter gemacht.', D0:'Du hast Wertschätzung gezeigt.', F4:'Du hast Zeit für euch geschaffen.' };
+// Rückblick auf gestern: was ihr beide als gut empfunden habt, erzählt von zwei Bären
+const PHRASE = { A4:'Liebevolle Gesten', AG:'Liebevolle Gesten', A5n:'Geduld miteinander', C5:'Hilfe im Alltag', CL:'Hilfe im Alltag', C0:'Gefragt, was der andere braucht',
+  D0:'Wertschätzung', DW:'Wertschätzung', F4:'Zeit füreinander', FZ:'Zeit füreinander', E0:'Sich verstanden fühlen', E1:'Zufrieden miteinander' };
 const good = v => v === 'J' || v >= 4;
 const did = (d,p,ph) => Object.keys(PHRASE).some(k => PHRASE[k] === ph && good(val(d,p,k)));
-const list = a => a.length > 1 ? a.slice(0,-1).join(', ') + ' und ' + a.at(-1) : a[0] || '';
-function insights() {
-  const y = shift(today(),-1), phrases = [...new Set(Object.values(PHRASE))];
-  const shared = phrases.filter(ph => did(y,'p1',ph) && did(y,'p2',ph));
-  const mine = phrases.filter(ph => did(y,me,ph) && !shared.includes(ph));
-  const runs = phrases.map(ph => { let d = y, n = 0; while (did(d,'p1',ph) && did(d,'p2',ph)) { n++; d = shift(d,-1); } return { ph, n }; }).filter(r => r.n >= 3).sort((a,b) => b.n - a.n).slice(0,2);
-  const feel = from => mean([0,1,2].flatMap(i => ['p1','p2'].map(p => avg(shift(y,-from-i),p,'E'))));
-  const now = feel(0), before = feel(3);
-  return { shared, mine, runs, rising: now !== null && before !== null && now - before >= .3, own: Object.keys(OWN).filter(k => good(val(y,me,k))).map(k => OWN[k]) };
+function bear(x, fur, muzzle, she) {
+  return `<g transform="translate(${x} 0)"><g class="${she ? 'sway-r' : 'sway-l'}">
+    <ellipse cx="0" cy="118" rx="34" ry="32" fill="${fur}"/><ellipse cx="0" cy="124" rx="19" ry="21" fill="${muzzle}"/>
+    <ellipse cx="-19" cy="148" rx="14" ry="9" fill="${fur}"/><ellipse cx="19" cy="148" rx="14" ry="9" fill="${fur}"/>
+    <ellipse cx="${she ? -29 : 29}" cy="114" rx="10" ry="19" fill="${fur}" transform="rotate(${she ? 40 : -40} ${she ? -29 : 29} 114)"/>
+    <circle cx="-27" cy="39" r="14" fill="${fur}"/><circle cx="27" cy="39" r="14" fill="${fur}"/><circle cx="-27" cy="39" r="7" fill="${muzzle}"/><circle cx="27" cy="39" r="7" fill="${muzzle}"/>
+    <circle cx="0" cy="66" r="37" fill="${fur}"/><ellipse cx="0" cy="80" rx="18" ry="14" fill="${muzzle}"/>
+    <g class="blink"><circle cx="-13" cy="62" r="4" fill="#3b362f"/><circle cx="13" cy="62" r="4" fill="#3b362f"/></g>
+    ${she ? '<path d="M-19 56l-4-4M-15 54l-2-5M19 56l4-4M15 54l2-5" stroke="#3b362f" stroke-width="1.6" stroke-linecap="round"/>' : ''}
+    <ellipse cx="0" cy="74" rx="6" ry="4.500" fill="#3b362f"/><path d="M-7 84q7 7 14 0" fill="none" stroke="#3b362f" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="-23" cy="75" r="6" fill="#e79a8b" opacity=".55"/><circle cx="23" cy="75" r="6" fill="#e79a8b" opacity=".55"/>
+    ${she ? '<g transform="translate(22 34)"><path d="M0 0l-12-8v16zM0 0l12-8v16z" fill="#d9808c"/><circle r="4" fill="#b85f6d"/></g>'
+          : '<path d="M0 98l-13-7v14zM0 98l13-7v14z" fill="#627d69"/><circle cx="0" cy="98" r="3.500" fill="#4c6354"/>'}
+  </g></g>`;
 }
-// [Mindestlänge in Minuten, Satz]
-function script(min) {
-  const x = insights(), n = name(me), o = name(other()), t = [];
-  const add = (m, ...lines) => lines.forEach(l => { if (min >= m) t.push(l); });
-  add(3, `Hallo ${n}. Schön, dass du dir diese Zeit nimmst.`, 'Setz dich bequem hin. Wenn du magst, schließ die Augen.', 'Atme langsam durch die Nase ein.', 'Und lange wieder aus.');
-  add(5, 'Noch einmal ein. Spür, wie sich dein Bauch hebt.', 'Und aus. Die Schultern dürfen sinken.');
-  add(10, 'Lass deine Stirn weich werden.', 'Löse den Kiefer.', 'Spür die Arme und die Hände. Sie dürfen ruhen.', 'Spür den Rücken, der gehalten wird.', 'Spür die Beine und die Füße auf dem Boden.', 'Es gibt gerade nichts zu erledigen.');
-  add(3, 'Wir schauen kurz auf gestern.');
-  if (x.shared.length) add(3, `Ihr beide habt Gutes erlebt: ${list(x.shared)}.`, 'Das habt ihr gemeinsam geschaffen.');
-  else if (x.mine.length) add(3, `Von dir aus gab es gestern Gutes: ${list(x.mine)}.`);
-  else add(3, 'Für gestern liegen noch keine gemeinsamen guten Momente vor. Das ist völlig in Ordnung. Heute ist ein neuer Tag.');
-  if (x.shared.length && x.mine.length) add(10, `Und aus deiner Sicht gab es außerdem: ${list(x.mine)}.`);
-  x.runs.forEach(r => add(3, `Ihr habt einen Lauf. Seit ${r.n} Tagen in Folge: ${r.ph}.`));
-  if (x.rising) add(3, 'Und euer gemeinsames Erleben zeigt in den letzten Tagen nach oben.');
-  add(5, 'Lass einen dieser Momente noch einmal vor dir auftauchen.', 'Wo warst du? Was hast du gehört, gesehen, gefühlt?');
-  add(10, 'Bleib ein wenig in diesem Bild.', 'Vielleicht spürst du Wärme. Vielleicht auch nichts. Beides ist gut.', `Denk an ${o}. Wünsche still: Mögest du dich heute leicht fühlen.`, 'Mögest du dich gesehen fühlen.', 'Und wünsche dasselbe dir selbst.');
-  add(3, 'Jetzt geht es nur um dich.');
-  x.own.slice(0, min >= 10 ? 4 : 2).forEach(s => add(3, s));
-  add(3, 'Du bist mehr als deine Rollen und Aufgaben. Du darfst Raum einnehmen.', 'Du musst heute nicht perfekt sein. Es reicht, dass du da bist.');
-  add(5, 'Frag dich: Was brauche ich heute?', 'Nimm die erste Antwort ernst.');
-  add(10, 'Denk an eine Stärke, die du an dir magst.', 'Stell dir vor, wie du sie heute einsetzt.', 'Deine Bedürfnisse sind genauso wichtig wie die der anderen.', 'Atme ein und denk: Ich bin genug.', 'Atme aus und lass den Druck gehen.');
-  add(3, 'Nimm dir heute drei kleine Pausen. Jeweils nur drei Atemzüge.');
-  add(5, 'Vielleicht vor dem ersten Kaffee, nach der Arbeit und bevor du einschläfst.', 'Schmecke, rieche und höre dabei ganz bewusst.');
-  add(10, 'Achte auf deinen nächsten Atemzug, als wäre es der erste.', 'Höre auf das leiseste Geräusch um dich herum.', 'Spür die Luft auf deiner Haut.', 'Wenn Gedanken kommen, lass sie ziehen und kehr zum Atem zurück.', 'Ein. Und aus.', 'Ein. Und aus.');
-  add(3, 'Atme noch einmal tief ein.', 'Und aus. Öffne in deinem Tempo die Augen. Einen schönen Tag dir.');
-  return t;
+function bearCard() {
+  const y = shift(today(),-1), shared = [...new Set(Object.values(PHRASE))].filter(ph => did(y,'p1',ph) && did(y,'p2',ph));
+  const heart = (x,dl,s) => `<g transform="translate(${x} 60) scale(${s})"><path class="float" style="animation-delay:${dl}s" d="M0 6C-14-4-7-16 0-8C7-16 14-4 0 6z" fill="#d9808c"/></g>`;
+  const art = `<svg viewBox="0 0 240 162" class="w-full" role="img" aria-label="Zwei Bären, eine Bärin und ein Bär">
+    <ellipse cx="120" cy="154" rx="104" ry="7" fill="#e8ddc9"/>${bear(78,'#c89a72','#f3e0c8',true)}${bear(162,'#8f674b','#e6cbae',false)}
+    ${shared.length ? heart(120,0,1.2) + heart(108,1,.8) + heart(132,2,.9) : ''}</svg>`;
+  return `<section class="bears text-center space-y-2"><h2 class="font-bold">${shared.length ? 'Gestern war schön' : 'Zwei Bären warten'}</h2>${art}
+    ${shared.length ? `<p class="text-sm">Das habt ihr beide so empfunden:</p><div>${shared.map((s,i) => `<span class="chip" style="animation-delay:${.3 + i*.35}s">💛 ${s}</span>`).join('')}</div>`
+      : '<p class="text-sm">Für gestern gibt es noch keinen gemeinsamen schönen Moment. Heute habt ihr eine neue Chance.</p>'}</section>`;
 }
-let medMin = 5, medOn = false, medRun = 0, medLine = '', medTimer, wake;
-const synth = () => window.speechSynthesis;
-const germanVoices = () => (synth()?.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith('de'));
-const MALE = /markus|yannick|martin|viktor|stefan|conrad|hans|reed|eddy|rocko|male|männ/i;
-function pickVoice() {
-  const all = germanVoices(), saved = localStorage.getItem('voice');
-  return all.find(v => v.voiceURI === saved) || all.find(v => /markus|yannick|martin|viktor|stefan|conrad/i.test(v.name)) || all.find(v => MALE.test(v.name) && !/female/i.test(v.name)) || all[0];
-}
-function medStop() { medRun++; medOn = false; medLine = ''; clearTimeout(medTimer); synth()?.cancel(); wake?.release?.(); wake = null; }
-function medStart() {
-  if (!synth()) { alert('Dieser Browser kann nicht vorlesen. Öffne die App in Safari.'); return; }
-  medStop(); medOn = true;
-  const run = medRun, lines = script(medMin), end = Date.now() + medMin*6e4, speech = l => l.length / 12 * 1000;
-  navigator.wakeLock?.request('screen').then(w => { if (run === medRun) wake = w; else w.release(); }).catch(() => {});
-  const step = i => {
-    if (run !== medRun) return;
-    if (i >= lines.length) { medStop(); medLine = 'Schön, dass du da warst.'; render(); return; }
-    medLine = lines[i]; const el = $('med-text'); if (el) el.textContent = medLine;
-    const u = new SpeechSynthesisUtterance(medLine), v = pickVoice();
-    u.lang = 'de-DE'; if (v) u.voice = v;
-    u.rate = .85; u.pitch = v && MALE.test(v.name) && !/female/i.test(v.name) ? .95 : .7;
-    let done = false;
-    const next = () => { if (done || run !== medRun) return; done = true; clearTimeout(medTimer);
-      const rest = lines.slice(i+1), free = end - Date.now() - rest.reduce((n,l) => n + speech(l), 0);
-      medTimer = setTimeout(() => step(i+1), Math.max(1500, free / (rest.length + 1))); };
-    u.onend = next; u.onerror = next;
-    medTimer = setTimeout(next, speech(medLine)*2 + 4000); // Sicherung, falls das Handy kein Ende meldet
-    synth().speak(u);
-  };
-  step(0);
-}
-function medCard() {
-  const voices = germanVoices(), cur = pickVoice();
-  return card(`<h2 class="font-bold">🎧 Deine Meditation für heute</h2><p class="text-sm">Neu aus euren Momenten von gestern.</p>
-    <div class="flex gap-2">${[3,5,10].map(m => btn(medMin === m, `data-med="${m}"`, m + ' Min.')).join('')}</div>
-    ${medOn ? '<div class="breath"></div>' : ''}<p id="med-text" class="text-center text-sm">${esc(medLine)}</p>
-    <div class="flex">${btn(true, `data-med="${medOn ? 'stop' : 'start'}"`, medOn ? '■ Beenden' : '▶ Starten')}</div>
-    ${voices.length > 1 ? `<label class="block text-xs">Stimme <select id="voice" class="w-full border p-1">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${v === cur ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : ''}
-    <p class="text-xs text-slate-500">Ton an und Lautlos-Modus aus. Lass den Bildschirm an.</p>`);
-}
-function medClick(a) { if (a === 'start') medStart(); else if (a === 'stop') medStop(); else { medMin = Number(a); if (medOn) medStop(); } }
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
-  return hero() + medCard() + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
+  return hero() + bearCard() + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
     <p class="text-xs text-slate-500">Ja/Nein: ist es heute passiert? Skala: 1 = gar nicht, 5 = voll. „–“ = keine Gelegenheit.</p>`)
   + (() => {
     const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
@@ -738,7 +694,6 @@ function render() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.med) { medClick(d.med); render(); return; }
   if (d.me) { me = d.me; view = 'day'; date = today(); window.scrollTo(0,0); }
   else if (d.all) showAll = true;
   else if (d.wish !== undefined) {
@@ -751,7 +706,7 @@ document.addEventListener('click', e => {
   else if (d.range) range = d.range;
   else if (d.cal === 'back') calDay = shift(calDay,-1);
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
-  else if (d.view) { view = d.view; medStop(); }
+  else if (d.view) view = d.view;
   else if (d.k) {
     const first = val(date,me,d.k) === undefined, v = d.v === 'J' || d.v === 'N' ? d.v : Number(d.v);
     ((( data.days ||= {})[date] ||= {})[me] ||= {})[d.k] = v;
@@ -773,13 +728,11 @@ document.addEventListener('input', e => {
   if (n) { data.names = { ...data.names, [n]: t.value }; if (n !== 'kind') t.nextElementSibling.textContent = 'Als ' + name(n) + ' starten'; later('name'+n, { names:{ [n]: t.value } }); }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'voice') { localStorage.setItem('voice', e.target.value); medStop(); e.target.blur(); render(); }
   if (e.target.id === 'date' && e.target.value) { date = e.target.value; showAll = false; e.target.blur(); render(); }
   if (e.target.id === 'pick') { pick = e.target.value; e.target.blur(); render(); }
 });
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 200));
 
-window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (view === 'day') render(); });
 let lastDay = today();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || today() === lastDay) return;
