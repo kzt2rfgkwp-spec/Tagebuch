@@ -77,11 +77,13 @@ button[data-k].text-white,button[data-k].text-white.bg-indigo-600{box-shadow:non
 .chip{display:inline-block;margin:.2rem;padding:.4rem .8rem;border-radius:99px;background:#fff;font-size:.85rem;font-weight:600;opacity:0;animation:pop .5s ease-out forwards}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sway-l,.sway-r,.blink,.float{animation:none}.chip{animation:none;opacity:1}}
+.kws{display:flex;flex-wrap:wrap;gap:.5rem}
+.kws button{flex:0 0 auto;border-radius:99px;padding:.4rem .9rem}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V20</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V22</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -265,9 +267,71 @@ function streak() {
   while (has(d)) { n++; d = shift(d,-1); }
   return n;
 }
+// Zettel aus Stichworten: [Stichwort, Art, Satzteil]
+const KWG = ['💛 Danke', '❤️ Von Herzen', '🤗 Vorfreude', '🌿 Kleine Pause', '🧘 Achtsamkeit', '😄 Lachen'];
+const KW = [
+  ['Danke','t','so viel für uns tust',0],
+  ['Zuhören','t','mir zugehört hast',0],
+  ['Geduld','t','so geduldig mit mir bist',0],
+  ['Hilfe','t','mir den Rücken freigehalten hast',0],
+  ['Humor','t','mich zum Lachen bringst',0],
+  ['Aufmerksamkeit','t','immer an die kleinen Dinge denkst',0],
+  ['Familie','t','so liebevoll für unsere Familie da bist',0],
+  ['Vertrauen','t','an mich glaubst',0],
+  ['Liebe','f','Ich liebe dich sehr.',1],
+  ['Stolz','f','Ich bin stolz auf dich.',1],
+  ['Vermissen','f','Ich habe dich heute vermisst.',1],
+  ['Lächeln','f','Dein Lächeln tut mir gut.',1],
+  ['Schön','f','Du siehst für mich wunderschön aus.',1],
+  ['Glück','f','Ich bin glücklich, dass es dich gibt.',1],
+  ['Team','f','Wir beide sind ein gutes Team.',1],
+  ['Zuhause','f','Bei dir fühle ich mich zu Hause.',1],
+  ['Gedacht','f','Ich habe heute an dich gedacht.',1],
+  ['Umarmung','w','dich fest zu umarmen',2],
+  ['Zeit zu zweit','w','einen ruhigen Moment nur mit dir',2],
+  ['Kuss','w','deinen nächsten Kuss',2],
+  ['Kuscheln','w','einen Abend zum Kuscheln mit dir',2],
+  ['Spaziergang','w','einen Spaziergang mit dir',2],
+  ['Kaffee','w','einen Kaffee in Ruhe mit dir',2],
+  ['Ohne Handy','w','einen Abend mit dir ohne Handy',2],
+  ['Date','w','unser nächstes Date',2],
+  ['Pause','f','Gönn dir heute eine kleine Pause.',3],
+  ['Durchatmen','f','Atme zwischendurch dreimal tief durch.',3],
+  ['Tee oder Kaffee','f','Trink deinen Kaffee oder Tee heute ganz in Ruhe.',3],
+  ['Frische Luft','f','Geh kurz an die frische Luft.',3],
+  ['Füße hoch','f','Leg heute mal die Füße hoch.',3],
+  ['Zeit für dich','f','Nimm dir heute Zeit nur für dich.',3],
+  ['Nicht perfekt','f','Heute muss nicht alles perfekt sein.',3],
+  ['Achtsam','f','Achte heute auf einen schönen kleinen Moment.',4],
+  ['Sinne','f','Halte kurz inne: Was hörst und riechst du gerade?',4],
+  ['Sanft','f','Sei heute sanft mit dir.',4],
+  ['Jetzt','f','Sei einen Moment lang einfach nur hier.',4],
+  ['Gut zu dir','f','Tu dir heute etwas Gutes.',4],
+  ['Viel lachen','f','Ich wünsche dir heute viel zu lachen.',5],
+  ['Dein Lachen','f','Ich möchte dich heute lachen sehen.',5],
+  ['Gemeinsam lachen','f','Lass uns heute zusammen über etwas Albernes lachen.',5],
+  ['Leichtigkeit','f','Ich wünsche dir einen leichten, fröhlichen Tag.',5],
+  ['Grinsen','f','Erzähl mir später, was dich zum Grinsen gebracht hat.',5]];
+let kwSel = [], kwDay = '';
+const kwOpen = new Set([0]);
+const und = a => a.length > 1 ? a.slice(0,-1).join(', ') + ' und ' + a.at(-1) : a[0];
+function sentence(sel) {
+  const of = k => sel.map(i => KW[i]).filter(x => x[1] === k).map(x => x[2]);
+  const t = of('t'), f = of('f'), w = of('w');
+  const wish = w.length ? 'Ich freue mich auf ' + und(w.map(x => x.replace(/^dich fest zu umarmen$/, 'eine feste Umarmung von dir'))) + '.' : '';
+  return [t.length ? `Danke, dass du ${und(t)}.` : '', ...f, wish].filter(Boolean).join(' ');
+}
+function kwTap(i) {
+  const d = today(); if (kwDay !== d) { kwSel = []; kwDay = d; }
+  const cur = data.notes?.[d]?.[me] || '', old = sentence(kwSel);
+  const own = old && cur.endsWith(old) ? cur.slice(0, -old.length).trim() : cur.trim();
+  kwSel = kwSel.includes(i) ? kwSel.filter(x => x !== i) : [...kwSel, i].slice(-3);
+  const text = [own, sentence(kwSel)].filter(Boolean).join(' ');
+  (( data.notes ||= {})[d] ||= {})[me] = text; later('z'+me+d, { notes:{ [d]:{ [me]: text } } });
+}
 function noteCard() {
   const o = other(), got = data.notes?.[shift(morning(),-1)]?.[o];
-  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schrieb dir gestern:</b> ${esc(got)}</p>` : '') + `<textarea data-z="1" rows="2" placeholder="Ein Dank oder ein lieber Satz …" class="w-full border rounded-xl p-2">${esc(data.notes?.[today()]?.[me]||'')}</textarea><p class="text-xs text-slate-500">${esc(name(o))} sieht ihn erst morgen früh.</p>`);
+  return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schrieb dir gestern:</b> ${esc(got)}</p>` : '') + `<p class="text-sm">Tippe bis zu 3 Stichworte an, daraus entsteht dein Satz. Du kannst ihn ändern.</p>${KWG.map((g,n) => `<details data-g="${n}" ${kwOpen.has(n) ? 'open' : ''}><summary class="font-bold text-sm py-1">${g}</summary><div class="kws">${KW.map((k,i) => k[3] === n ? btn(kwDay === today() && kwSel.includes(i), `data-kw="${i}"`, k[0]) : '').join('')}</div></details>`).join('')}<textarea data-z="1" rows="3" placeholder="Oder schreib selbst …" class="w-full border rounded-xl p-2">${esc(data.notes?.[today()]?.[me]||'')}</textarea><p class="text-xs text-slate-500">${esc(name(o))} sieht ihn erst morgen früh.</p>`);
 }
 // Kommunikationstraining: 35 Tage, ohne Wiederholung
 const FEEL = `Angst: Furcht, Sorge, Beklemmung, Bangigkeit, Panik
@@ -694,6 +758,7 @@ function render() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
+  if (d.kw) { kwTap(Number(d.kw)); render(); return; }
   if (d.me) { me = d.me; view = 'day'; date = today(); window.scrollTo(0,0); }
   else if (d.all) showAll = true;
   else if (d.wish !== undefined) {
@@ -727,6 +792,7 @@ document.addEventListener('input', e => {
   const n = t.dataset.name;
   if (n) { data.names = { ...data.names, [n]: t.value }; if (n !== 'kind') t.nextElementSibling.textContent = 'Als ' + name(n) + ' starten'; later('name'+n, { names:{ [n]: t.value } }); }
 });
+document.addEventListener('toggle', e => { const g = e.target.dataset?.g; if (g !== undefined) kwOpen[e.target.open ? 'add' : 'delete'](Number(g)); }, true);
 document.addEventListener('change', e => {
   if (e.target.id === 'date' && e.target.value) { date = e.target.value; showAll = false; e.target.blur(); render(); }
   if (e.target.id === 'pick') { pick = e.target.value; e.target.blur(); render(); }
