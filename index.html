@@ -5,45 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unser Paar-Tagebuch</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Inter,system-ui,sans-serif;background:linear-gradient(180deg,#f0fdfa,#f8fafc 260px) fixed}
-header{background:rgba(255,255,255,.85)!important;backdrop-filter:blur(10px);padding-top:calc(.75rem + env(safe-area-inset-top))!important}
-#who,#tabs{max-width:36rem;margin-left:auto;margin-right:auto;background:#f1f5f9;border-radius:1rem;padding:.25rem}
-#who button,#tabs button{border:0;border-radius:.75rem;font-weight:600}
-#who button.bg-white,#tabs button.bg-white{background:transparent;color:#64748b}
-section{border-color:#eef2f7!important;border-radius:1.25rem!important;box-shadow:0 6px 20px rgba(15,23,42,.06)}
-section h2{font-size:1.05rem;letter-spacing:-.01em}
-button[data-k]{height:2.75rem;font-weight:600;border-color:#e2e8f0;transition:transform .1s}
-button:active{transform:scale(.96)}
-input,select,textarea{font-size:16px;background:#f8fafc;border-color:#e2e8f0!important}
-:focus-visible{outline:2px solid #0f766e;outline-offset:1px}
-header{background:linear-gradient(135deg,#0f766e,#4f46e5)!important;backdrop-filter:none;border:0!important;border-radius:0 0 1.75rem 1.75rem;box-shadow:0 8px 24px rgba(79,70,229,.25)}
-header h1{color:#fff;font-size:1.3rem}
-#who{background:rgba(255,255,255,.18)}
-#who button{background:transparent!important;color:#fff!important}
-#who button:not(.bg-white){background:#fff!important;color:#0f172a!important}
-#tabs{position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));background:#fff;box-shadow:0 8px 30px rgba(15,23,42,.18);z-index:15}
-#tabs button:not(.bg-white){background:linear-gradient(135deg,#0f766e,#4f46e5)!important;color:#fff!important}
-main{padding-bottom:7rem!important}
-section{border:0!important}
-section h2{display:flex;align-items:center;gap:.5rem}
-section h2::before{content:"";width:.35rem;height:1.2rem;border-radius:9px;background:linear-gradient(#0f766e,#4f46e5);flex:none}
-button[data-k]{border-radius:999px}
-#bar{height:.55rem;border-radius:9px;background:#e2e8f0;overflow:hidden}
-#bar div{height:100%;background:#fbbf24;transition:width .3s}
-#tabs button{font-size:.68rem;padding:.35rem .1rem;line-height:1.3}
+:root{--bg:#f6f2eb;--ink:#3b362f;--soft:#7c7469;--o:#a96a52;--b:#627d69;--y:#e8ddc9;--line:#e8e0d3}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg)!important;color:var(--ink)!important}
+header{background:var(--bg)!important;border:0!important;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .5rem!important}
+header h1{font-weight:800;font-size:.95rem;color:var(--soft);letter-spacing:.02em}
+#who{max-width:36rem;margin:0 auto}
+#who button{border:0;background:#fff;border-radius:999px;font-weight:800;box-shadow:0 2px 8px rgba(80,65,45,.07);flex:none;margin:0 auto;padding:.4rem 1rem}
+#prog{color:var(--ink)!important}
+#bar{height:.7rem;border-radius:99px;background:#e8e0d3;overflow:hidden}
+#bar div{height:100%;border-radius:99px;background:var(--o);transition:width .4s}
+main{padding-bottom:8rem!important}
+main>*+*{margin-top:1.1rem!important}
+main>h2{font-weight:800;font-size:1.35rem!important;padding-top:.8rem!important}
+section{border:0!important;border-radius:1.75rem!important;padding:1.25rem!important;background:#fff;box-shadow:0 4px 18px rgba(80,65,45,.07)}
+section h2{font-weight:800;font-size:1.2rem;line-height:1.3}
+section h3{font-weight:800}
+.p-A{background:#f0e1d8!important}.p-C{background:#e2e8df!important}.p-D{background:#eedfdc!important}.p-E{background:#f0e8d5!important}.p-F{background:#dde6e2!important}.p-H{background:#e6e1e6!important}
+section[class*="p-"]>div{background:#fff;border-radius:1.25rem;padding:.9rem}
+section[class*="p-"]>div p{font-weight:600;margin-bottom:.6rem}
+button{font-family:inherit;transition:transform .12s,background .15s}
+button:active{transform:scale(.95)}
+button[data-k]{height:2.9rem;border:0!important;border-radius:999px;background:#f4efe7;font-weight:800;font-size:1rem}
+button[data-k].text-white{background:var(--o)!important;box-shadow:0 4px 10px rgba(169,106,82,.35)}
+button[data-k].text-white.bg-indigo-600{background:var(--b)!important;box-shadow:0 4px 10px rgba(98,125,105,.35)}
+button[data-cal],button[data-range],button[data-all]{border:0!important;border-radius:999px;font-weight:800;padding:.8rem}
+button[data-range].text-white,button[data-cal].text-white{background:var(--ink)!important}
+button[data-me]{border-radius:999px!important;font-weight:800!important;font-size:1.05rem}
+#go{border-radius:999px;background:var(--o)!important;font-weight:800;padding:.8rem}
+.bg-teal-700,.bg-teal-600{background-color:var(--o)!important}
+.bg-indigo-600{background-color:var(--b)!important}
+.text-teal-700{color:#8f5540!important}.text-indigo-600{color:var(--b)!important}
+.bg-teal-100{background:#ecdcd2!important}
+.text-slate-500,.text-slate-400{color:var(--soft)!important}
+input,select,textarea{font-family:inherit;font-size:16px;background:#faf7f2!important;border:2px solid var(--line)!important;border-radius:1rem!important}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#tabs{position:fixed;left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));max-width:36rem;margin:0 auto;background:#fff;border-radius:2rem;padding:.35rem;gap:0;box-shadow:0 8px 30px rgba(80,65,45,.16);z-index:15}
+#tabs button{border:0;background:transparent;border-radius:1.6rem;font-size:.66rem;font-weight:800;color:var(--soft);padding:.45rem 0;line-height:1.4}
+#tabs button.text-white{background:#efe2d8!important;color:#8f5540!important}
+#tabs svg{display:block;margin:0 auto;width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero{display:flex;align-items:center;gap:1rem;border-radius:2rem;padding:1.25rem;background:var(--y)}
+.hero b{display:block;font-size:1.5rem;font-weight:800;line-height:1.2}
+.hero svg{width:6rem;flex:none}
+#leaf{border-radius:2rem!important;box-shadow:0 6px 24px rgba(80,65,45,.12)!important}
+#leaf>div:first-child{background:var(--o)!important}
 #leaf.tear{animation:tear .6s ease-in forwards;transform-origin:top left}
 @keyframes tear{to{transform:translate(30px,120%) rotate(18deg);opacity:0}}
-main[data-v=stats] section h2,main[data-v=stats] section h3{display:block;margin:-1rem -1rem .5rem;padding:.85rem 1rem;border-radius:1.25rem 1.25rem 0 0;background:linear-gradient(135deg,#0f766e,#4f46e5);color:#fff;font-size:1.15rem;font-weight:700}
-main[data-v=stats] section h2::before{display:none}
-.tip{border-left:6px solid #f59e0b;background:#fffbeb;border-radius:.9rem;padding:.75rem}
-.tip .todo{margin-top:.5rem;background:#fff;border-radius:.6rem;padding:.6rem;font-weight:500}
+main[data-v=stats] section h2,main[data-v=stats] section h3{background:#efe2d8;margin:-.35rem -.35rem .75rem;padding:.75rem 1rem;border-radius:1.25rem}
+details summary{list-style:none;border-radius:999px!important;text-align:center}
+.tip{background:#f5eedf;border-radius:1.25rem;padding:.9rem}
+.tip .todo{margin-top:.5rem;background:#fff;border-radius:.9rem;padding:.7rem;font-weight:600}
+/* ruhiger, leichter: Serifen-Überschriften, weniger Fett, feine Ränder */
+h2,h3,.hero b,#leaf p.font-bold,header h1{font-family:Fraunces,Georgia,serif!important;font-weight:600!important;letter-spacing:-.01em}
+section{border:1px solid rgba(80,65,45,.08)!important;box-shadow:0 2px 12px rgba(80,65,45,.05)!important;border-radius:1.5rem!important}
+#who button,button[data-k],button[data-me],button[data-cal],button[data-range],#tabs button,#go{font-weight:600!important}
+button[data-k].text-white,button[data-k].text-white.bg-indigo-600{box-shadow:none}
+.bg-amber-100{background:#f1e7d0!important}.bg-sky-100{background:#dfe6e4!important}.bg-rose-100,.bg-rose-50{background:#f0e0da!important}
+.bg-emerald-50{background:#e5ebe0!important}.bg-indigo-50{background:#e9e4e8!important}.bg-amber-50{background:#f5eedf!important;border-color:#e6d9bd!important}
+.text-emerald-700,.text-indigo-700{color:#4f6b56!important}.text-rose-700,.text-amber-700{color:#8f5540!important}
+.bg-rose-600{background:#a96a52!important}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V14</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V16</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -175,7 +201,7 @@ function calView() {
     <div class="flex gap-2">${btn(false,'data-cal="back"','‹ Zurückblättern')}${calDay < today() ? btn(true,'data-cal="tear"','Blatt abreißen ✂️','bg-rose-600') : ''}</div>`;
 }
 function startView() {
-  return card(`<h2 class="font-bold">Wer bist du?</h2><label class="block text-sm">Name eures Kindes (einmal eintragen)<input data-name="kind" value="${esc(data.names?.kind||'')}" class="w-full border rounded-xl p-2"></label>` + ['p1','p2'].map(p => `<div class="space-y-2 border rounded-2xl p-3"><input data-name="${p}" value="${esc(data.names?.[p]||'')}" placeholder="Name eintragen" class="w-full border rounded-xl p-2"><button data-me="${p}" class="w-full rounded-xl p-3 font-semibold text-white ${p==='p1'?'bg-teal-700':'bg-indigo-600'}">Als ${esc(name(p))} starten</button></div>`).join(''));
+  return `<div class="hero"><div class="flex-1"><b>Schön, dass du da bist</b><p class="text-sm font-semibold">Ein paar Minuten nur für euch.</p></div>${ART}</div>` + card(`<h2 class="font-bold">Wer bist du?</h2><label class="block text-sm">Name eures Kindes (einmal eintragen)<input data-name="kind" value="${esc(data.names?.kind||'')}" class="w-full border rounded-xl p-2"></label>` + ['p1','p2'].map(p => `<div class="space-y-2 border rounded-2xl p-3"><input data-name="${p}" value="${esc(data.names?.[p]||'')}" placeholder="Name eintragen" class="w-full border rounded-xl p-2"><button data-me="${p}" class="w-full rounded-xl p-3 font-semibold text-white ${p==='p1'?'bg-teal-700':'bg-indigo-600'}">Als ${esc(name(p))} starten</button></div>`).join(''));
 }
 function reflectView() {
   if (!mine) return card(`<p class="text-sm">${refErr ? 'Speichern noch nicht möglich: In Firebase fehlen die neuen Regeln (' + refErr + '). Veröffentliche sie und öffne die App neu.' : 'Wird geladen …'}</p>`);
@@ -369,14 +395,20 @@ function ampel() {
   }).join('');
   return card(`<h2 class="font-bold">🚦 Ab wann handeln?</h2>${rows}<p class="text-sm">Letzte 14 Tage.<br>🟢 Skala ab 3,5 und Ja ab 50 %.<br>🟡 Skala unter 3,5, Ja unter 50 % oder ihr seht es deutlich verschieden.<br>🔴 Skala unter 2,5 oder Ja unter 25 %.</p><p class="text-sm">Bleibt ein Bereich 4 Wochen rot, holt euch Unterstützung, zum Beispiel bei einer Paarberatung.</p><p class="text-sm font-semibold text-rose-700">Unabhängig von Zahlen sofort Hilfe holen bei Gewalt, Drohungen oder Angst voreinander.</p><p class="text-xs text-slate-500">Diese Grenzen sind Faustregeln und nicht wissenschaftlich geprüft. Ein geprüfter Vergleich ist der Fragebogen CSI-4 (Funk und Rogge 2007): Dort gelten in der englischen Fassung weniger als 13,5 von 21 Punkten als deutliche Unzufriedenheit.</p>`);
 }
+// eigene Illustration: Sonnenaufgang über zwei Hügeln
+const ART = '<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="42" r="22" fill="#a96a52"/><path d="M50 8v7M20 20l6 6M80 20l-6 6M10 46h9M81 46h9" stroke="#a96a52" stroke-width="5" stroke-linecap="round"/><path d="M0 80V62q28-26 62 18z" fill="#627d69"/><path d="M30 80q34-44 70-20v20z" fill="#3b362f"/></svg>';
+function hero() {
+  const h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+  return `<div class="hero"><div class="flex-1"><b>${hi}, ${esc(name(me))}</b><p class="text-sm font-semibold">Kurz durchatmen. Wie war euer Tag?</p></div>${ART}</div>`;
+}
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
-  return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
+  return hero() + card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
     <p class="text-xs text-slate-500">Ja/Nein: ist es heute passiert? Skala: 1 = gar nicht, 5 = voll. „–“ = keine Gelegenheit.</p>`)
   + (() => {
     const col = me==='p1' ? 'bg-teal-700' : 'bg-indigo-600', full = isFull(date);
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
-      return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}</p><div class="flex gap-1">${(YN.has(k) ? ['J','N',0] : [1,2,3,4,5,0]).map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n === 'J' ? 'Ja' : n === 'N' ? 'Nein' : n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
+      return items.length ? `<section class="p-${x.id} space-y-3">` + `<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1"><span class="text-xs font-bold rounded px-1 mr-1 ${SEEN.has(k) ? 'bg-amber-100' : x.id==='E' ? 'bg-rose-100' : 'bg-teal-100'}">${SEEN.has(k) ? 'Du' : x.id==='E' ? 'Wir' : 'Ich'}</span>${q}</p><div class="flex gap-1">${(YN.has(k) ? ['J','N',0] : [1,2,3,4,5,0]).map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n === 'J' ? 'Ja' : n === 'N' ? 'Nein' : n || '–', col)).join('')}</div></div>`).join('') + '</section>' : ''; }).join('');
     return noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
       + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '') + training();
   })();
@@ -456,7 +488,7 @@ function fazit(x, a, b) {
   return `<div class="${low || far ? 'bg-amber-50 border-amber-200' : 'bg-slate-50'} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${B[x.id].map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
 }
 const mean = a => { const v = a.filter(n => n !== null); return v.length ? v.reduce((x,y) => x+y) / v.length : null; };
-const COL = { p1:'#0f766e', p2:'#4f46e5' };
+const COL = { p1:'#a96a52', p2:'#627d69' };
 const num = n => n === null ? '–' : n.toFixed(1).replace('.', ',');
 const legend = () => `<p class="text-sm"><span class="text-teal-700">● ${esc(name('p1'))}</span> &nbsp; <span class="text-indigo-600">● ${esc(name('p2'))}</span></p>`;
 
@@ -584,7 +616,8 @@ function render() {
   dirty = false;
   $('who').innerHTML = view === 'start' ? '' : btn(false, 'data-view="start"', `👤 ${esc(name(me))} · wechseln`);
   $('tabs').style.display = view === 'start' ? 'none' : '';
-  $('tabs').innerHTML = [['day','✏️','Heute'],['ref','💬','Nachdenken'],['cal','🗓️','Kalender'],['chart','📈','Verlauf'],['stats','💡','Analyse']].map(([v,i,l]) => btn(view===v, `data-view="${v}"`, i+'<br>'+l, 'bg-slate-800')).join('');
+  const ICON = { day:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>', ref:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/>', cal:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', chart:'<path d="M4 17l5-6 4 3 7-8"/><path d="M4 21h16"/>', stats:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>' };
+  $('tabs').innerHTML = [['day','Heute'],['ref','Nachdenken'],['cal','Kalender'],['chart','Verlauf'],['stats','Analyse']].map(([v,l]) => btn(view===v, `data-view="${v}"`, `<svg viewBox="0 0 24 24">${ICON[v]}</svg>${l}`, 'bg-slate-800')).join('');
   const shown = P.flatMap(x => x.q.map((_,i) => key(x,i))).filter(k => DAILY.has(k) || isFull(date));
   const total = shown.length, done = shown.filter(k => val(date,me,k) !== undefined).length;
   $('prog').innerHTML = view === 'day' ? `<p class="mb-1">${date.split('-').reverse().join('.')}: ${done} von ${total} beantwortet${streak() > 1 ? ' · 🔥 ' + streak() + ' Tage in Folge' : ''}</p><div id="bar"><div style="width:${done/total*100}%"></div></div>` : '';
