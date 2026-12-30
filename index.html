@@ -43,7 +43,7 @@ main[data-v=stats] section h2::before{display:none}
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V11</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V12</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -191,7 +191,7 @@ const later = (key, obj) => { clearTimeout(timers[key]); timers[key] = setTimeou
 
 const DAILY = new Set(['AP','A4','A5n','CP','C0','C5','D0','D1','E0','E1','F4','F5','H0','H7','H8']);
 const SEEN = new Set(['AP','CP']); // Fremdsicht: getrennt ausgewertet
-const isFull = d => d === '2026-12-30' || (d > '2026-12-30' && new Date(d+'T12:00').getDay() === 0);
+const isFull = d => d === '2026-12-30' || (d > '2026-12-30' && new Date(d+'T12:00').getDay() === 3);
 let showAll = false;
 function avg(day, p, pillar, kind = 'd') {
   const v = [];
@@ -214,6 +214,135 @@ function noteCard() {
   const o = other(), got = data.notes?.[date]?.[o] || data.notes?.[shift(date,-1)]?.[o];
   return card(`<h2 class="font-bold">💌 Zettel für ${esc(name(o))}</h2>` + (got ? `<p class="bg-rose-50 rounded-xl p-3"><b>${esc(name(o))} schreibt dir:</b> ${esc(got)}</p>` : '') + `<textarea data-z="1" rows="2" placeholder="Ein Dank oder ein lieber Satz …" class="w-full border rounded-xl p-2">${esc(data.notes?.[date]?.[me]||'')}</textarea>`);
 }
+// Kommunikationstraining: 35 Tage, ohne Wiederholung
+const FEEL = `Angst: Furcht, Sorge, Beklemmung, Bangigkeit, Panik
+Freude: Glück, Heiterkeit, Vergnügen, Entzücken, Frohsinn
+Wut: Zorn, Ärger, Groll, Empörung, Rage
+Trauer: Kummer, Schmerz, Wehmut, Betrübnis, Leid
+Scham: Verlegenheit, Peinlichkeit, Beschämung, Befangenheit, Bloßgestelltsein
+Liebe: Zuneigung, Hingabe, Verbundenheit, Zärtlichkeit, Herzlichkeit
+Stolz: Genugtuung, Selbstachtung, Zufriedenheit, Erhabenheit, Selbstbewusstsein
+Überforderung: Überlastung, Erschöpfung, Ohnmacht, Zerrissenheit, Bedrängnis
+Dankbarkeit: Erkenntlichkeit, Wertschätzung, Anerkennung, Verbundenheit, Rührung
+Einsamkeit: Verlassenheit, Isolation, Alleinsein, Verlorenheit, Fremdheit
+Hoffnung: Zuversicht, Vertrauen, Optimismus, Erwartung, Aussicht
+Enttäuschung: Ernüchterung, Frust, Desillusion, Verdruss, Niedergeschlagenheit
+Neid: Missgunst, Eifersüchtelei, Begehrlichkeit, Vergleichsschmerz, Unzufriedenheit
+Eifersucht: Verlustangst, Argwohn, Misstrauen, Unsicherheit, Besitzdenken
+Ruhe: Gelassenheit, Frieden, Entspannung, Ausgeglichenheit, Stille
+Unsicherheit: Zweifel, Zaudern, Ratlosigkeit, Verunsicherung, Skepsis
+Schuld: Reue, Gewissensbisse, Bedauern, Zerknirschung, Selbstvorwurf
+Neugier: Interesse, Wissbegier, Entdeckerlust, Spannung, Aufgeschlossenheit
+Überraschung: Staunen, Verblüffung, Verwunderung, Erstaunen, Sprachlosigkeit
+Geborgenheit: Sicherheit, Schutz, Vertrautheit, Wärme, Aufgehobensein
+Gereiztheit: Ungeduld, Genervtheit, Unmut, Dünnhäutigkeit, Missmut
+Begeisterung: Enthusiasmus, Elan, Schwung, Leidenschaft, Feuereifer
+Langeweile: Eintönigkeit, Überdruss, Antriebslosigkeit, Leere, Gleichmut
+Erleichterung: Aufatmen, Entlastung, Befreiung, Entspannung, Beruhigung
+Kränkung: Verletzung, Gekränktsein, Zurückweisung, Demütigung, Verbitterung
+Mitgefühl: Anteilnahme, Einfühlung, Fürsorge, Erbarmen, Rücksicht
+Sehnsucht: Verlangen, Fernweh, Heimweh, Vermissen, Wunsch
+Hilflosigkeit: Ohnmacht, Ausgeliefertsein, Ratlosigkeit, Schwäche, Verzweiflung
+Zufriedenheit: Behagen, Genügsamkeit, Erfüllung, Wohlgefühl, Einklang
+Nervosität: Anspannung, Unruhe, Kribbeln, Lampenfieber, Rastlosigkeit
+Zärtlichkeit: Sanftheit, Liebkosung, Innigkeit, Feingefühl, Warmherzigkeit
+Frustration: Verdrossenheit, Entmutigung, Resignation, Unmut, Vergeblichkeitsgefühl
+Lust: Begehren, Verlangen, Sinnlichkeit, Leidenschaft, Anziehung
+Rührung: Ergriffenheit, Bewegtheit, Weichheit, Berührtsein, Andacht
+Mut: Tapferkeit, Beherztheit, Kühnheit, Entschlossenheit, Zivilcourage`.split('\n');
+const RULE = `Bevor du kritisierst, schau dir selbst auf die Finger.
+Beginne mit „Ich“, nicht mit „Du“.
+Ein Thema pro Gespräch.
+Erst zuhören, dann antworten.
+Wiederhole in eigenen Worten, was du verstanden hast.
+Frag, ob gerade ein guter Moment ist.
+Kein „immer“, kein „nie“.
+Sprich über das Verhalten, nicht über den Charakter.
+Sag, was du dir wünschst, nicht nur, was dich stört.
+Lass den anderen ausreden.
+Keine alten Geschichten aufwärmen.
+Frag nach, statt Gedanken zu lesen.
+Senke die Stimme, wenn sie steigen will.
+Schweigen als Strafe hilft niemandem. Kündige Pausen an.
+Keine wichtigen Gespräche, wenn ihr hungrig oder todmüde seid.
+Erkenne zuerst einen Punkt an, in dem der andere recht hat.
+Verzichte auf Augenrollen und Seufzer.
+Offene Fragen beginnen mit „Wie“ oder „Was“.
+Entschuldigungen ohne „aber“.
+Nicht vor anderen bloßstellen.
+Heikles nicht per Textnachricht klären.
+Benenne dein Gefühl, bevor du argumentierst.
+Gib keinen Rat, der nicht gewollt ist.
+Lob darf genauso konkret sein wie Kritik.
+Unterstelle zuerst gute Absicht.
+Halte Blickkontakt und leg das Handy weg.
+Sag Nein freundlich und klar.
+Frag: „Brauchst du Trost oder eine Lösung?“
+Humor verbindet, Spott trennt.
+Beende Streit mit einer Verabredung, nicht mit einem Sieger.
+Vergleiche deinen Partner nicht mit anderen.
+Sprich Wünsche aus, bevor daraus Vorwürfe werden.
+Sag einmal mehr Danke.
+Du darfst anderer Meinung sein und trotzdem zugewandt bleiben.
+Nach dem Streit: Fragt, was ihr beim nächsten Mal anders macht.`.split('\n');
+const KIND = `Die Welt ist oft rau. Euer Zuhause darf weich sein.
+Niemand verdient deine Freundlichkeit mehr als der Mensch an deiner Seite.
+Ein sanftes Wort kostet nichts und bleibt lange.
+Ihr seid kein Gegner füreinander. Ihr seid eine Mannschaft.
+Draußen wird genug gekämpft. Drinnen darf man ankommen.
+Behandle deinen Lieblingsmenschen wie einen Ehrengast.
+Liebe zeigt sich im Ton, noch bevor das Wort ankommt.
+Euer Kind lernt Respekt, indem es euch zusieht.
+Sei der Mensch, zu dem man gern nach Hause kommt.
+Güte ist keine Schwäche. Sie braucht oft Mut.
+Auch an schlechten Tagen kann ein kleines Lächeln Brücken bauen.
+Was du heute liebevoll sagst, trägt euch morgen.
+Recht haben wärmt nicht. Nähe schon.
+Sieh die Mühe, nicht nur den Fehler.
+Ihr habt euch einmal ausgesucht. Tut es heute wieder.
+Ein Kuss ist eine gute Antwort auf eine laute Welt.
+Respekt heißt: Du darfst anders sein als ich.
+Kleine Gesten sind der Alltag der Liebe.
+Sei nachsichtig. Ihr tragt beide mehr, als man sieht.
+Freundlichkeit zu Hause ist kein Extra, sondern das Fundament.
+Schenk heute Geduld, die du selbst gern bekämst.
+Ein „Schön, dass du da bist“ kann einen Tag retten.
+Wo die Welt urteilt, darfst du verstehen.
+Sprich so, dass du es auch selbst gern hören würdest.
+Zärtlichkeit ist eine Entscheidung, die man täglich treffen kann.
+Sei Schutz, nicht noch ein Sturm.
+Auch nach vielen Jahren darf man höflich Bitte sagen.
+Freu dich laut, wenn dem anderen etwas gelingt.
+Vergeben macht Platz für Neues.
+Liebe wächst dort, wo sich niemand klein fühlen muss.
+Heute ist ein guter Tag, um sanft zu sein.
+Haltet zusammen, besonders wenn es eng wird.
+Dein Blick kann sagen: Ich bin auf deiner Seite.
+Ein friedliches Zuhause ist ein leiser Beitrag zu einer besseren Welt.
+Ihr müsst nicht perfekt sein, nur einander zugewandt.`.split('\n');
+function training() {
+  const i = Math.round((Date.parse(date) - Date.parse('2026-12-30')) / 864e5);
+  if (i < 0) return '';
+  const head = '<h2 class="font-bold text-lg px-1">🗣️ Kommunikationstraining</h2>';
+  if (i >= Math.min(FEEL.length, RULE.length, KIND.length)) return head + card('<p class="text-sm">Ihr habt alle Karten gesehen. Neue folgen mit dem nächsten Update.</p>');
+  const [word, syn] = FEEL[i].split(': ');
+  const note = (cls, label, html) => `<div class="rounded-2xl p-4 shadow ${cls}"><p class="text-xs font-bold uppercase">${label}</p>${html}</div>`;
+  return head + note('bg-amber-100', 'Gefühlswort: ' + word, `<p>${syn}</p><p class="text-sm mt-1 text-slate-600">Welches Wort passt heute zu dir?</p>`)
+    + note('bg-sky-100', 'Gesprächsregel', `<p>${RULE[i]}</p>`) + note('bg-rose-100', 'Für euch', `<p>${KIND[i]}</p>`);
+}
+// Ampel: Faustregeln, keine geprüften Grenzwerte
+const GOOD = 3.5, LOW = 2.5;
+function ampel() {
+  const days = [...Array(14)].map((_,i) => shift(date, i-13));
+  const rows = P.map(x => {
+    const v = ['p1','p2'].map(p => { const a = days.map(d => mean([avg(d,p,x.id), avg(d,p,x.id,'w')])).filter(n => n !== null); return a.length >= 5 ? mean(a) : null; });
+    if (v.includes(null)) return `<p class="text-sm">⚪ ${x.t}: noch zu wenig Tage</p>`;
+    const min = Math.min(...v), gap = Math.abs(v[0]-v[1]) >= 1;
+    const [dot, text] = min < LOW ? ['🔴','etwas ändern'] : min < GOOD || gap ? ['🟡', gap ? 'darüber sprechen' : 'beobachten'] : ['🟢','so weitermachen'];
+    return `<p class="text-sm">${dot} <b>${x.t}</b>: ${num(v[0])} und ${num(v[1])} – ${text}</p>`;
+  }).join('');
+  return card(`<h2 class="font-bold">🚦 Ab wann handeln?</h2>${rows}<p class="text-sm">Schnitt der letzten 14 Tage. 🟢 beide ab 3,5. 🟡 einer unter 3,5 oder Abstand ab 1,0. 🔴 einer unter 2,5.</p><p class="text-sm">Bleibt ein Bereich 4 Wochen rot, holt euch Unterstützung, zum Beispiel bei einer Paarberatung.</p><p class="text-sm font-semibold text-rose-700">Unabhängig von Zahlen sofort Hilfe holen bei Gewalt, Drohungen oder Angst voreinander.</p><p class="text-xs text-slate-500">Diese Grenzen sind Faustregeln und nicht wissenschaftlich geprüft. Ein geprüfter Vergleich ist der Fragebogen CSI-4 (Funk und Rogge 2007): Dort gelten in der englischen Fassung weniger als 13,5 von 21 Punkten als deutliche Unzufriedenheit.</p>`);
+}
 function dayView() {
   const s = data.days?.[date]?.[me] || {};
   return card(`<label class="block text-sm">Tag <input type="date" id="date" value="${date}" class="border rounded-lg p-1"></label>
@@ -223,7 +352,7 @@ function dayView() {
     const block = daily => P.map(x => { const items = x.q.map((q,i) => [q, key(x,i)]).filter(([,k]) => DAILY.has(k) === daily);
       return items.length ? card(`<h2 class="font-bold">${x.t}</h2>` + items.map(([q,k]) => `<div data-q="${k}"><p class="text-sm mb-1">${q}</p><div class="flex gap-1">${[1,2,3,4,5,0].map(n => btn(val(date,me,k) === n, `data-k="${k}" data-v="${n}"`, n || '–', col)).join('')}</div></div>`).join('')) : ''; }).join('');
     return noteCard() + `<h2 class="font-bold text-lg px-1">☀️ Tägliche Fragen</h2>` + block(true)
-      + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '');
+      + (full ? `<h2 class="font-bold text-lg px-1">📅 Wochenfragen</h2><p class="text-sm text-slate-500 px-1">Denk dabei an die letzten 7 Tage.</p>` + block(false) : '') + training();
   })();
 }
 // Zeiträume von 31 Tagen ab dem 30.12.2026
@@ -292,12 +421,12 @@ const B = {
     ['Deci und Ryan: Selbstbestimmung','Autonomie, Können und Verbundenheit tragen das Wohlbefinden.','Jeden Sonntag eine Sache nur für dich fest einplanen.']]
 };
 function fazit(x, a, b) {
-  const far = Math.abs(a-b) >= 1, low = a < 3 && b < 3, one = !low && (a < 3 || b < 3);
+  const far = Math.abs(a-b) >= 1, low = a < LOW && b < LOW, one = !low && (a < LOW || b < LOW);
   const t = [];
   if (low) t.push('<b>Ihr liegt beide niedrig.</b> Seht das als gemeinsame Aufgabe, nicht als Schuld eines Einzelnen. Probiert eine Übung 14 Tage lang. Bleibt es über Wochen so, ist eine Paarberatung sinnvoll.');
   if (far) t.push(`<b>Ihr liegt weit auseinander.</b> ${esc(name(a > b ? 'p1' : 'p2'))} bewertet das eigene Verhalten deutlich höher. Das kann an mehr Einsatz oder an einem strengeren Maßstab liegen. Fragt einander nach je einem Beispiel.`);
   if (one && !far) t.push('<b>Einer von euch liegt niedrig.</b> Fragt, was gerade im Weg steht (Schlaf, Stress, Kind, Dienst) und was der andere abnehmen kann.');
-  if (!t.length) t.push(a >= 4 && b >= 4 ? '<b>Das läuft gut.</b> Sagt euch, was funktioniert, und behaltet es bei.' : '<b>Solide, mit Luft nach oben.</b> Wählt eine kleine Sache für die nächste Woche.');
+  if (!t.length) t.push(a >= GOOD && b >= GOOD ? '<b>Das läuft gut.</b> Sagt euch, was funktioniert, und behaltet es bei.' : '<b>Solide, mit Luft nach oben.</b> Wählt eine kleine Sache für die nächste Woche.');
   return `<div class="${low || far ? 'bg-amber-50 border-amber-200' : 'bg-slate-50'} border rounded-xl p-3 text-sm space-y-2">${t.map(y => `<p>${y}</p>`).join('')}${B[x.id].map(k => `<p><b>${k[0]}</b><br>${k[1]}<br><i>So geht’s:</i> ${k[2]}</p>`).join('')}</div>`;
 }
 const mean = a => { const v = a.filter(n => n !== null); return v.length ? v.reduce((x,y) => x+y) / v.length : null; };
@@ -363,10 +492,10 @@ function plan() {
   if (!sc.p1.length && !sc.p2.length) return card('<h2 class="font-bold">Fazit</h2><p class="text-sm">Füllt den ersten Fragebogen aus, dann erscheinen hier eure Empfehlungen.</p>');
   const overall = p => mean(sc[p].map(r => r.a));
   const areas = P.map(x => ({ t:x.t, a:mean(['p1','p2'].flatMap(p => sc[p].filter(r => r.area === x.t).map(r => r.a))) })).filter(x => x.a !== null).sort((a,b) => b.a - a.a);
-  const word = a => a >= 4 ? 'stark' : a >= 3 ? 'solide mit Luft nach oben' : a >= 2 ? 'angespannt' : 'deutlich belastet';
+  const word = a => a >= GOOD ? 'gut' : a >= LOW ? 'beobachten' : 'hier sollte sich etwas ändern';
   let h = card(`<h2 class="font-bold">Euer Gesamtfazit</h2>${['p1','p2'].map(p => `<p class="text-sm">${esc(name(p))}: <b>${num(overall(p))}</b>${sc[p].length ? ' – ' + word(overall(p)) : ' – noch keine Einträge'}</p>`).join('')}<p class="text-sm">Größte Stärke: <b>${areas[0].t}</b> (${num(areas[0].a)}). Hier könnt ihr wachsen: <b>${areas.at(-1).t}</b> (${num(areas.at(-1).a)}).</p><p class="text-xs text-slate-500">Grundlage sind die letzten 4 Wochen. Bei wenigen Einträgen ist das nur eine Momentaufnahme.</p>`);
   const both = sc.p1.map(r => ({ ...r, b:sc.p2.find(o => o.k === r.k)?.a })).filter(r => r.b !== undefined);
-  const low = both.filter(r => r.a < 3 && r.b < 3), gap = both.filter(r => Math.abs(r.a-r.b) >= 1).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b));
+  const low = both.filter(r => r.a < LOW && r.b < LOW), gap = both.filter(r => Math.abs(r.a-r.b) >= 1).sort((x,y) => Math.abs(y.a-y.b) - Math.abs(x.a-x.b));
   if (low.length) h += card(`<h2 class="font-bold">⚠️ Hier seid ihr beide niedrig</h2><p class="text-sm">Geht das gemeinsam an, ohne Schuldfrage. Wählt höchstens zwei Punkte für 14 Tage.</p>${low.map(r => tipLine(r, num(r.a)+' und '+num(r.b))).join('')}`);
   if (gap.length) h += card(`<h2 class="font-bold">↔️ Hier liegt ihr weit auseinander</h2><p class="text-sm">Fragt einander: „Woran hast du das festgemacht?“ Erst zuhören, dann die eigene Sicht.</p>${gap.map(r => tipLine(r, `${esc(name('p1'))} ${num(r.a)}, ${esc(name('p2'))} ${num(r.b)}`)).join('')}`);
   ['p1','p2'].forEach(p => {
@@ -398,12 +527,12 @@ function perception() {
 function statsView() {
   const count = p => last28().filter(d => Object.keys(data.days?.[d]?.[p] || {}).length).length;
   if (count('p1') < 5 || count('p2') < 5) return card(`<h2 class="font-bold">Eure Auswertung wächst noch</h2><p class="text-sm">Sie erscheint, sobald ihr beide an 5 Tagen geantwortet habt.</p>${['p1','p2'].map(p => `<p class="text-sm"><b>${esc(name(p))}:</b> ${Math.min(count(p),5)} von 5 Tagen</p>`).join('')}`);
-  return weekTask() + overview() + radar() + perception() + heat() + questions() + weekdays()
+  return weekTask() + ampel() + overview() + radar() + perception() + heat() + questions() + weekdays()
     + `<details data-f="tips" ${openSet.has('tips') ? 'open' : ''}><summary class="bg-white rounded-2xl p-4 font-bold shadow">Alle Tipps im Detail ▾</summary><div class="space-y-4 mt-4">${tipsDetail()}</div></details>`;
 }
 function tipsDetail() {
   const f = n => n.toFixed(1).replace('.', ',');
-  return plan() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 3,0 (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
+  return plan() + card(`<h2 class="font-bold">Fazit und Tipps je Säule</h2><p class="text-xs text-slate-500">Die Fazits zählen Tages- und Wochenfragen; die Grafiken darüber die Tagesfragen. „Weit auseinander“ heißt ab 1,0 Punkten Abstand, „niedrig“ unter 2,5, „gut“ ab 3,5, wie bei der Ampel (Faustregeln, nicht geprüft). Genervt-Frage ist umgedreht gerechnet.</p>`)
   + P.map(x => {
     const m = (p,k) => mean(last28().map(d => avg(d,p,x.id,k)));
     const [a,b] = ['p1','p2'].map(p => mean([m(p,'d'), m(p,'w')]));
