@@ -83,7 +83,7 @@ button[data-k].text-white,button[data-k].text-white.bg-indigo-600{box-shadow:non
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="sticky top-0 bg-white border-b p-3 space-y-2 z-10">
-  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V24</h1>
+  <h1 class="text-center font-bold text-lg">Unser Paar-Tagebuch · V26</h1>
   <div class="flex gap-2" id="who"></div>
   <div id="prog" class="max-w-xl mx-auto text-white text-sm font-semibold"></div>
   </header>
@@ -236,6 +236,9 @@ const DAILY = new Set(['AG','A4','A5n','CL','C0','C5','DW','D0','FZ','F4','E0','
 // Drei Sichtweisen, getrennt ausgewertet: Ich (eigenes Verhalten), Du (beim anderen beobachtet), Wir (Säule E)
 const PAIRS = [['A','A4','AG','Liebevolle Geste'],['C','C5','CL','Alltag erleichtert'],['D','D0','DW','Wertschätzung'],['F','F4','FZ','Zeit für uns']];
 const SEEN = new Set(PAIRS.map(a => a[2]));
+// In den ersten Tagen (unter 5 Tagen zu zweit) reicht schon ein Eintrag
+const dayCount = p => last28().filter(d => Object.keys(data.days?.[d]?.[p] || {}).length).length;
+const need = n => dayCount('p1') < 5 || dayCount('p2') < 5 ? 1 : n;
 function rate(p, keys, n) {
   const v = last28().slice(-n).flatMap(d => keys.map(k => val(d,p,k))).filter(a => a === 'J' || a === 'N');
   return v.length ? { yes: v.filter(a => a === 'J').length, total: v.length, share: v.filter(a => a === 'J').length / v.length } : null;
@@ -246,7 +249,7 @@ function pair(p, [, ich, du], n = 28) {
   const o = p === 'p1' ? 'p2' : 'p1';
   const v = last28().slice(-n).map(d => [val(d,p,ich), val(d,o,du)]).filter(a => a.every(x => x === 'J' || x === 'N'));
   const sh = i => v.filter(a => a[i] === 'J').length;
-  return v.length >= 3 ? { self: sh(0)/v.length, felt: sh(1)/v.length, yesSelf: sh(0), yesFelt: sh(1), n: v.length } : null;
+  return v.length >= need(3) ? { self: sh(0)/v.length, felt: sh(1)/v.length, yesSelf: sh(0), yesFelt: sh(1), n: v.length } : null;
 }
 const isFull = d => d === '2026-12-30' || (d > '2026-12-30' && new Date(d+'T12:00').getDay() === 3);
 let showAll = false;
@@ -457,7 +460,7 @@ function ampel() {
     const v = ['p1','p2'].map(p => {
       const sc = days.flatMap(d => keys.filter(k => !YN.has(k)).map(k => val(d,p,k))).filter(n => n > 0);
       const r = rate(p, keys.filter(k => YN.has(k)), 14);
-      return { a: sc.length >= 3 ? mean(sc) : null, r: r && r.total >= 5 ? r : null };
+      return { a: sc.length >= need(3) ? mean(sc) : null, r: r && r.total >= need(5) ? r : null };
     });
     if (v.some(o => o.a === null && !o.r)) return `<p class="text-sm">⚪ ${x.t}: noch zu wenig Antworten</p>`;
     const red = v.some(o => (o.a !== null && o.a < LOW) || (o.r && o.r.share < .25));
@@ -703,7 +706,7 @@ function weekTask() {
     if (!done) return `<p class="text-sm"><b>${esc(name(p))}:</b> erscheint, sobald die Wochenfragen vom ${de(w)} ausgefüllt sind.</p>`;
     const sc = P.flatMap(x => x.q.map((q,i) => { const k = key(x,i); if (SEEN.has(k) || x.id === 'E') return null;
       const v = days.map(d => val(d,p,k));
-      if (YN.has(k)) { const t = v.filter(z => z === 'J' || z === 'N'), y = t.filter(z => z === 'J').length; return t.length >= 3 ? { k, q, area:x.t, a:1+4*y/t.length, label:`an ${y} von ${t.length} Tagen` } : null; }
+      if (YN.has(k)) { const t = v.filter(z => z === 'J' || z === 'N'), y = t.filter(z => z === 'J').length; return t.length >= need(3) ? { k, q, area:x.t, a:1+4*y/t.length, label:`an ${y} von ${t.length} Tagen` } : null; }
       const n = v.filter(z => z > 0); return n.length ? { k, q, area:x.t, a:mean(n), label:num(mean(n)) } : null; }).filter(Boolean)).sort((a,b) => a.a - b.a);
     if (!sc.length) return '';
     const good = sc.at(-1);
@@ -716,7 +719,7 @@ function perception() {
     const acts = rate(p, PAIRS.map(q => q[1]), 28), felt = rate(o, PAIRS.map(q => q[2]), 28);
     return `<p class="font-semibold">${esc(name(p))}</p><p class="text-sm">Mein Beitrag: <b>${pct(acts)} Ja</b> · Skala <b>${num(mean(last28().map(d => avg(d,p,'all'))))}</b><br>Bei ${esc(name(o))} angekommen: <b>${pct(felt)} Ja</b><br>Unser Erleben: <b>${num(mean(last28().map(d => avg(d,p,'E'))))}</b></p>`; }).join('');
   const pairs = PAIRS.map(q => `<p class="text-sm font-semibold">${q[3]}</p>` + ['p1','p2'].map(p => { const r = pair(p,q), o = p === 'p1' ? 'p2' : 'p1';
-    return r ? `<p class="text-sm">${Math.abs(r.self-r.felt) >= .25 ? '↔️' : '✓'} ${esc(name(p))} sagt an ${r.yesSelf}, ${esc(name(o))} erlebt an ${r.yesFelt} von ${r.n} Tagen</p>` : `<p class="text-sm text-slate-500">⚪ ${esc(name(p))}: noch keine 3 gemeinsamen Tage</p>`; }).join('')).join('');
+    return r ? `<p class="text-sm">${Math.abs(r.self-r.felt) >= .25 ? '↔️' : '✓'} ${esc(name(p))} sagt an ${r.yesSelf}, ${esc(name(o))} erlebt an ${r.yesFelt} von ${r.n} Tagen</p>` : `<p class="text-sm text-slate-500">⚪ ${esc(name(p))}: noch keine gemeinsamen Antworten</p>`; }).join('')).join('');
   return card(`<h2 class="font-bold">Drei Blickwinkel</h2>${rows}`) + card(`<h2 class="font-bold">Gegeben und angekommen</h2><p class="text-xs text-slate-500">Gleiche Handlung, zwei Sichtweisen. ↔️ heißt: mindestens 25 Prozentpunkte Abstand. Fragt nach einem Beispiel.</p>${pairs}`);
 }
 const ACTS = [['A4','Liebevolle Geste'],['C5','Alltag erleichtert'],['D0','Wertschätzung gezeigt'],['F4','Zeit für uns'],['H0','Mir etwas Gutes getan'],['H7','Pausen gemacht']];
@@ -726,9 +729,30 @@ function actsCard() {
 }
 function statsView() {
   const count = p => last28().filter(d => Object.keys(data.days?.[d]?.[p] || {}).length).length;
-  if (count('p1') < 5 || count('p2') < 5) return card(`<h2 class="font-bold">Eure Auswertung wächst noch</h2><p class="text-sm">Sie erscheint, sobald ihr beide an 5 Tagen geantwortet habt.</p>${['p1','p2'].map(p => `<p class="text-sm"><b>${esc(name(p))}:</b> ${Math.min(count(p),5)} von 5 Tagen</p>`).join('')}`);
-  return weekTask() + ampel() + perception() + actsCard() + radar() + heat() + questions() + weekdays()
+  const early = count('p1') < 5 || count('p2') < 5;
+  const toggle = `<div class="flex">${btn(true, `data-demo="${demo ? 0 : 1}"`, demo ? '← Zurück zu euren Antworten' : '👀 Beispiel mit 4 Wochen ansehen')}</div>`;
+  const note = demo ? card(`<p class="font-bold">BEISPIEL: Diese Antworten sind erfunden.</p><p class="text-sm">So sieht die Auswertung nach 4 Wochen aus. Eure echten Einträge bleiben unverändert.</p>${toggle}`)
+    : card((early ? `<p class="text-sm"><b>Erste Tage:</b> Die Auswertung ist schon offen, aber noch wenig aussagekräftig. Ein einzelner Tag ist nur eine Momentaufnahme.</p>` : '') + toggle);
+  return note + weekTask() + ampel() + perception() + actsCard() + radar() + heat() + questions() + weekdays()
     + `<details data-f="tips" ${openSet.has('tips') ? 'open' : ''}><summary class="bg-white rounded-2xl p-4 font-bold shadow">Alle Tipps im Detail ▾</summary><div class="space-y-4 mt-4">${tipsDetail()}</div></details>`;
+}
+let demo = false;
+// Erfundene Antworten nur zum Anschauen, werden nie gespeichert
+function demoData() {
+  const days = {};
+  for (let n = 0, d = '2026-12-30'; d <= '2027-01-27'; n++, d = shift(d,1)) {
+    days[d] = { p1:{}, p2:{} };
+    ['p1','p2'].forEach((p, pi) => P.forEach((x, xi) => x.q.forEach((_, qi) => {
+      const k = key(x,qi), r = (n*37 + xi*17 + qi*29 + pi*53) % 100 + n/2;
+      days[d][p][k] = YN.has(k) ? (r > 35 + pi*10 ? 'J' : 'N') : Math.max(1, Math.min(5, Math.round(2 + r/35)));
+    })));
+  }
+  return { days, names: data.names };
+}
+function demoView() {
+  const real = data, realDate = date;
+  data = demoData(); date = '2027-01-27';
+  try { return statsView(); } finally { data = real; date = realDate; }
 }
 function tipsDetail() {
   const f = n => n.toFixed(1).replace('.', ',');
@@ -752,11 +776,12 @@ function render() {
   const total = shown.length, done = shown.filter(k => val(date,me,k) !== undefined).length;
   $('prog').innerHTML = view === 'day' ? `<p class="mb-1">${date.split('-').reverse().join('.')}: ${done} von ${total} beantwortet${streak() > 1 ? ' · 🔥 ' + streak() + ' Tage in Folge' : ''}</p><div id="bar"><div style="width:${done/total*100}%"></div></div>` : '';
   $('main').dataset.v = view;
-  $('main').innerHTML = view === 'start' ? startView() : view === 'cal' ? calView() : view === 'day' ? dayView() : view === 'chart' ? chart() : view === 'ref' ? reflectView() : statsView();
+  $('main').innerHTML = view === 'start' ? startView() : view === 'cal' ? calView() : view === 'day' ? dayView() : view === 'chart' ? chart() : view === 'ref' ? reflectView() : demo ? demoView() : statsView();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
+  if (d.demo) { demo = d.demo === '1'; render(); window.scrollTo(0,0); return; }
   if (d.zet) { zOpen = d.zet === '1'; render(); window.scrollTo(0,0); return; }
   if (d.kw) { kwTap(Number(d.kw)); render(); return; }
   if (d.me) { me = d.me; view = 'day'; date = today(); window.scrollTo(0,0); }
@@ -771,7 +796,7 @@ document.addEventListener('click', e => {
   else if (d.range) range = d.range;
   else if (d.cal === 'back') calDay = shift(calDay,-1);
   else if (d.cal === 'tear') { $('leaf').classList.add('tear'); setTimeout(() => { calDay = shift(calDay,1); if (calDay === today()) localStorage.setItem('torn', calDay); render(); }, 600); return; }
-  else if (d.view) { view = d.view; zOpen = false; }
+  else if (d.view) { view = d.view; zOpen = false; demo = false; }
   else if (d.k) {
     const first = val(date,me,d.k) === undefined, v = d.v === 'J' || d.v === 'N' ? d.v : Number(d.v);
     ((( data.days ||= {})[date] ||= {})[me] ||= {})[d.k] = v;
